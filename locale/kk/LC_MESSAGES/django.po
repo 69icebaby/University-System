@@ -158,3 +158,43 @@ msgstr "Жүйеге кіру қажет."
 #: .\settings\decorators.py:70
 msgid "Too many requests."
 msgstr "Сұраныстар саны тым көп."
+
+#: apps/accounts/views.py
+msgid "Permission denied."
+msgstr "Рұқсат жоқ."
+
+msgid "Account created."
+msgstr "Тіркелгі жасалды."
+
+msgid "Method not allowed."
+msgstr "Бұл әдіске рұқсат жоқ."
+
+msgid "Request body must be a JSON object."
+msgstr "Сұрау денесі JSON нысаны болуы керек."
+
+msgid "Invalid input."
+msgstr "Деректер дұрыс емес."
+
+msgid "This field is required."
+msgstr "Бұл өрісті толтыру міндетті."
+
+msgid "Invalid credentials."
+msgstr "Кіру деректері қате."
+
+msgid "If the account exists, a reset code has been sent."
+msgstr "Егер тіркелгі бар болса, құпиясөзді қалпына келтіру коды жіберілді."
+
+msgid "Invalid or expired reset code."
+msgstr "Қалпына келтіру коды қате немесе мерзімі өткен."
+
+msgid "Password changed."
+msgstr "Құпиясөз өзгертілді."
+
+msgid "Profile type does not match the account role."
+msgstr "Профиль түрі тіркелгі рөліне сәйкес келмейді."
+
+msgid "Profile already exists."
+msgstr "Профиль бұрыннан бар."
+
+msgid "Valid profile data and user are required."
+msgstr "Профиль мен пайдаланушының дұрыс деректерін көрсету қажет."
