@@ -1,6 +1,9 @@
 from django.db.models import Q
 from django.http import JsonResponse
 from django.utils import timezone
+from django.core.cache import cache
+from .cache import get_list_cache_key
+from config.decorators import rate_limit
 
 from rest_framework import viewsets, status
 from rest_framework.decorators import action
@@ -24,13 +27,36 @@ from .permissions import (
 def courses_home(request):
     return JsonResponse({"message": "Courses app is working"})
 
-class CourseCategoryViewSet(viewsets.ModelViewSet):
+class CachedListMixin:
+    def list(self, request, *args, **kwargs):
+        key = get_list_cache_key(request, self.__class__.__name__)
+
+        cached_data = cache.get(key)
+
+        if cached_data is not None:
+            response = Response(cached_data)
+            response["X-Cache"] = "HIT"
+            return response
+        response = super().list(request, *args, **kwargs)
+
+        if response.status_code == 200:
+            cache.set(key, response.data, timeout=300)
+            response["X-Cache"] = "MISS"
+        return response
+
+    
+class CourseCategoryViewSet(CachedListMixin, viewsets.ModelViewSet):
+
     queryset = CourseCategory.objects.all()
     serializer_class = CourseCategorySerializer
     permission_classes = [CourseCategoryPermission]
 
+    @rate_limit(scope="user", limit=10, period=60)
+    def create(self, request, *args, **kwargs):
+        return super().create(request, *args, **kwargs)
 
-class CourseViewSet(viewsets.ModelViewSet):
+
+class CourseViewSet(CachedListMixin, viewsets.ModelViewSet):
     serializer_class = CourseSerializer
     permission_classes = [CoursePermission]
 
@@ -56,6 +82,10 @@ class CourseViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(teacher=self.request.user)
+
+    @rate_limit(scope="user", limit=5, period=60)
+    def create(self, request, *args, **kwargs):
+        return super().create(request, *args, **kwargs)
 
     @action(
         detail=False,
@@ -92,6 +122,7 @@ class CourseViewSet(viewsets.ModelViewSet):
         return Response(serializer.data)
 
     @action(detail=True, methods=["post"])
+    @rate_limit(scope="user_or_ip", limit=10, period=60)
     def activate(self, request, pk=None):
         course = self.get_object()
         if (
@@ -111,6 +142,7 @@ class CourseViewSet(viewsets.ModelViewSet):
         })
 
     @action(detail=True, methods=["post"])
+    @rate_limit(scope="user_or_ip", limit=10, period=60)
     def deactivate(self, request, pk=None):
         course = self.get_object()
         course.status = Course.Status.INACTIVE
@@ -131,7 +163,7 @@ class CourseViewSet(viewsets.ModelViewSet):
         )
         return Response(serializer.data)
 
-class CourseMaterialViewSet(viewsets.ModelViewSet):
+class CourseMaterialViewSet(CachedListMixin, viewsets.ModelViewSet):
     serializer_class = CourseMaterialSerializer
     permission_classes = [CourseMaterialPermission]
 
@@ -152,3 +184,7 @@ class CourseMaterialViewSet(viewsets.ModelViewSet):
             )
 
         return queryset.filter(course__status=Course.Status.ACTIVE)
+
+    @rate_limit(scope="user", limit=10, period=60)
+    def create(self, request, *args, **kwargs):
+        return super().create(request, *args, **kwargs)
