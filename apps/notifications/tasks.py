@@ -8,6 +8,8 @@ from django.contrib.auth import get_user_model
 from django.core.mail import send_mail
 from django.db.models import F, Q
 from django.utils import timezone
+from django.utils import translation
+from django.utils.translation import gettext as _
 from kombu.exceptions import OperationalError
 
 from .models import Announcement, Notification
@@ -40,10 +42,12 @@ def deliver_notification(self, notification_id: int) -> None:
     )
     recipient_email = notification.recipient.email
     if not recipient_email:
+        with translation.override(notification.recipient.preferred_language):
+            error_message = _("Recipient has no email address.")
         Notification.objects.filter(pk=notification_id).update(
             delivery_status=Notification.DeliveryStatus.FAILED,
             delivery_started_at=None,
-            last_delivery_error="Recipient has no email address.",
+            last_delivery_error=error_message,
         )
         return
 
@@ -60,6 +64,12 @@ def deliver_notification(self, notification_id: int) -> None:
             raise NotificationDeliveryError("Email backend did not accept the message.")
     except (OSError, smtplib.SMTPException, NotificationDeliveryError) as error:
         will_retry = self.request.retries < self.max_retries
+        with translation.override(notification.recipient.preferred_language):
+            error_message = (
+                _("Email delivery failed. It will be retried.")
+                if will_retry
+                else _("Email delivery failed after the maximum number of attempts.")
+            )
         Notification.objects.filter(pk=notification_id).update(
             delivery_status=(
                 Notification.DeliveryStatus.PENDING
@@ -72,7 +82,7 @@ def deliver_notification(self, notification_id: int) -> None:
                 if will_retry
                 else None
             ),
-            last_delivery_error=str(error)[:2000],
+            last_delivery_error=error_message,
         )
         logger.warning(
             "Notification %s delivery failed on attempt %s",

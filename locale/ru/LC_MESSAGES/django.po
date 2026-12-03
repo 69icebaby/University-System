@@ -205,3 +205,46 @@ msgstr "Профиль уже существует."
 
 msgid "Valid profile data and user are required."
 msgstr "Необходимо указать корректные данные профиля и пользователя."
+
+msgid "You do not have permission to access this notification."
+msgstr "У вас нет разрешения на просмотр этого уведомления."
+
+msgid "You do not have permission to manage announcements."
+msgstr "У вас нет разрешения на управление объявлениями."
+
+msgid "Request limit exceeded. Try again later."
+msgstr "Превышен лимит запросов. Попробуйте позже."
+
+msgid "Only failed notifications can be retried."
+msgstr "Повторно отправить можно только уведомления с ошибкой доставки."
+
+msgid "Recipient has no email address."
+msgstr "У получателя не указан адрес электронной почты."
+
+msgid "Email delivery failed. It will be retried."
+msgstr "Не удалось отправить уведомление по электронной почте. Будет выполнена повторная попытка."
+
+msgid "Email delivery failed after the maximum number of attempts."
+msgstr "Не удалось отправить уведомление по электронной почте после всех попыток."
+
+msgid "This field may not be blank."
+msgstr "Это поле не может быть пустым."
+
+msgid "Not a valid string."
+msgstr "Введите корректный текст."
+
+#, python-brace-format
+msgid "Ensure this field has no more than {max_length} characters."
+msgstr "Количество символов в этом поле не должно превышать {max_length}."
+
+msgid "Pending"
+msgstr "Ожидает отправки"
+
+msgid "Sending"
+msgstr "Отправляется"
+
+msgid "Sent"
+msgstr "Отправлено"
+
+msgid "Failed"
+msgstr "Ошибка отправки"
