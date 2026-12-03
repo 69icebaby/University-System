@@ -136,7 +136,7 @@ def login_view(request):
 @rate_limit(scope="user_or_ip", limit=30, period="minute")
 def logout_view(request):
     if request.method != "POST":
-        return JsonResponse({"detail": "Method not allowed."}, status=405)
+        return JsonResponse({"detail": _message(request, "method")}, status=405)
     if not _allowed(request, "logout"):
         return JsonResponse({"detail": _message(request, "denied")}, status=403)
     auth = request.META.get("HTTP_AUTHORIZATION", "")
@@ -329,9 +329,6 @@ def student_profiles(request, pk=None):
     return _profiles(request, "student", pk)
 
 
-@rate_limit(scope="user_or_ip", limit=120, period="minute")
-def teacher_profiles(request, pk=None):
-    return _profiles(request, "teacher", pk)
 @rate_limit(scope="user_or_ip", limit=120, period="minute")
 def teacher_profiles(request, pk=None):
     return _profiles(request, "teacher", pk)
