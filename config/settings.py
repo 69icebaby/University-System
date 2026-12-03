@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 from pathlib import Path
+from celery.schedules import crontab
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -153,3 +154,10 @@ CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 
 CELERY_TIMEZONE = "Asia/Almaty"
+
+CELERY_BEAT_SCHEDULE = {
+    "deactivate-expired-courses": {
+        "task": "apps.courses.tasks.deactivate_expired_courses",
+        "schedule": crontab(hour=0, minute=0),
+    },
+}

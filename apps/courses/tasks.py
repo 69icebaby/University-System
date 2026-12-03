@@ -5,6 +5,10 @@ from apps.enrollments.models import Enrollment
 
 from .models import Course, CourseMaterial
 
+from django.db import transaction
+from django.utils import timezone
+
+
 @shared_task
 def notify_teacher_course_created(course_id):
     course = Course.objects.filter(
@@ -50,5 +54,30 @@ def notify_students_new_material(material_id):
         )
 
         count += int(created)
+
+    return count
+
+@shared_task
+def deactivate_expired_courses():
+    today = timezone.localdate()
+    courses = Course.objects.filter(
+        end_date__lt=today,
+        status=Course.Status.ACTIVE
+    )
+
+    count = 0
+
+    for course in courses:
+        with transaction.atomic():
+            course.status = Course.Status.INACTIVE
+            course.save(update_fields=["status"])
+            Notification.objects.get_or_create(
+                recipient=course.teacher,
+                title=f"Course ended: {course.code}",
+                message=(
+                    f"Your course '{course.title}' has ended and is now inactive."
+                ),
+            )
+        count += 1
 
     return count
