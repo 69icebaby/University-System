@@ -1,3 +1,4 @@
+from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
 from apps.assignments.models import (
@@ -16,7 +17,7 @@ class AssignmentSerializer(serializers.ModelSerializer):
             and attrs["course"] != self.instance.course
         ):
             raise serializers.ValidationError({
-                "course": "You cannot move an assignment to another course."
+                "course": _("You cannot move an assignment to another course.")
             })
 
         return attrs
@@ -35,7 +36,7 @@ class SubmissionSerializer(serializers.ModelSerializer):
             and attrs["assignment"] != self.instance.assignment
         ):
             raise serializers.ValidationError({
-                "assignment": "You cannot move a submission to another assignment."
+                "assignment": _("You cannot move a submission to another assignment.")
             })
 
         return attrs
@@ -59,7 +60,7 @@ class SubmissionFileSerializer(serializers.ModelSerializer):
             and attrs["submission"] != self.instance.submission
         ):
             raise serializers.ValidationError({
-                "submission": "You cannot move a file to another submission."
+                "submission": _("You cannot move a file to another submission.")
             })
 
         return attrs
@@ -78,7 +79,7 @@ class GradeSerializer(serializers.ModelSerializer):
             and attrs["submission"] != self.instance.submission
         ):
             raise serializers.ValidationError({
-                "submission": "You cannot move a grade to another submission."
+                "submission": _("You cannot move a grade to another submission.")
             })
 
         submission = attrs.get(
@@ -93,10 +94,11 @@ class GradeSerializer(serializers.ModelSerializer):
         if submission and score is not None:
             if score > submission.assignment.max_score:
                 raise serializers.ValidationError({
-                    "score": "Score cannot exceed the assignment's maximum score."
+                    "score": _("Score cannot exceed the assignment's maximum score.")
                 })
 
         return attrs
+
     class Meta:
         model = Grade
         fields = "__all__"
