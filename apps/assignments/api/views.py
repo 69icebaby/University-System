@@ -1,3 +1,4 @@
+from django.utils.translation import gettext_lazy as _
 from rest_framework import viewsets
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.exceptions import PermissionDenied
@@ -25,6 +26,7 @@ from apps.assignments.api.permissions import (
 
 from apps.assignments.tasks import notify_student_graded
 
+
 class AssignmentViewSet(viewsets.ModelViewSet):
     queryset = Assignment.objects.select_related("course").all()
     serializer_class = AssignmentSerializer
@@ -38,7 +40,7 @@ class AssignmentViewSet(viewsets.ModelViewSet):
             self.request.user.role == "teacher"
             and course.teacher_id != self.request.user.id
         ):
-            raise PermissionDenied("You cannot create assignments for this course.")
+            raise PermissionDenied(_("You cannot create assignments for this course."))
 
         serializer.save()
 
@@ -70,7 +72,7 @@ class SubmissionViewSet(viewsets.ModelViewSet):
         user = self.request.user
 
         if user.role != "student":
-            raise PermissionDenied("Only students can submit assignments.")
+            raise PermissionDenied(_("Only students can submit assignments."))
 
         assignment = serializer.validated_data["assignment"]
 
@@ -79,7 +81,7 @@ class SubmissionViewSet(viewsets.ModelViewSet):
             course=assignment.course,
             status=Enrollment.Status.APPROVED,
         ).exists():
-            raise PermissionDenied("You are not enrolled in this course.")
+            raise PermissionDenied(_("You are not enrolled in this course."))
 
         serializer.save(student=user.student_profile)
 
@@ -111,10 +113,10 @@ class SubmissionFileViewSet(viewsets.ModelViewSet):
         submission = serializer.validated_data["submission"]
 
         if user.role != "student":
-            raise PermissionDenied("Only students can upload submission files.")
+            raise PermissionDenied(_("Only students can upload submission files."))
 
         if submission.student.user_id != user.id:
-            raise PermissionDenied("You cannot upload files to another student's submission.")
+            raise PermissionDenied(_("You cannot upload files to another student's submission."))
 
         serializer.save()
 
@@ -143,8 +145,8 @@ class GradeViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated, GradePermission]
 
     def perform_create(self, serializer):
-        if self.request.user.role not in ["teacher", "admin"]:
-            raise PermissionDenied("Only teachers can grade submissions.")
+        if self.request.user.role != "teacher":
+            raise PermissionDenied(_("Only teachers can grade submissions."))
 
         grade = serializer.save(
             graded_by=self.request.user.teacher_profile
