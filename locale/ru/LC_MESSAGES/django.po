@@ -1,0 +1,83 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 09:55+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || "
+"(n%100>=11 && n%100<=14)? 2 : 3);\n"
+#: apps/courses/models.py:27
+msgid "Active"
+msgstr "Активный"
+
+#: apps/courses/models.py:28
+msgid "Inactive"
+msgstr "Неактивный"
+
+#: apps/courses/models.py:29
+msgid "Draft"
+msgstr "Черновик"
+
+#: apps/courses/serializers.py:61
+msgid "Credits must be greater than zero."
+msgstr "Количество кредитов должно быть больше нуля."
+
+#: apps/courses/serializers.py:88
+msgid "You cannot manage materials of this course."
+msgstr "Вы не можете управлять материалами этого курса."
+
+#: apps/courses/views.py:35
+msgid "Courses app is working"
+msgstr "Приложение курсов работает"
+
+#: apps/courses/views.py:149
+msgid "Course has already ended."
+msgstr "Курс уже завершён."
+
+#: apps/courses/views.py:156
+msgid "Course activated successfully."
+msgstr "Курс успешно активирован."
+
+#: apps/courses/views.py:168
+msgid "Course deactivated successfully."
+msgstr "Курс успешно деактивирован."
+
+#: config/decorators.py:31
+msgid "Authentication required."
+msgstr "Требуется авторизация."
+
+#: config/decorators.py:70
+msgid "Too many requests."
+msgstr "Слишком много запросов."
+
+msgid "Course created: {code}"
+msgstr "Курс создан: {code}"
+
+msgid "Your course '{title}' has been created."
+msgstr "Ваш курс «{title}» успешно создан."
+
+msgid "New material #{id}"
+msgstr "Новый материал №{id}"
+
+msgid "New material '{material}' is available in {course}."
+msgstr "Новый материал «{material}» доступен в курсе {course}."
+
+msgid "Course ended: {code}"
+msgstr "Курс завершён: {code}"
+
+msgid "The course '{title}' has ended and is now inactive."
+msgstr "Курс «{title}» завершён и теперь неактивен."
+

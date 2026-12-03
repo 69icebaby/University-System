@@ -1,8 +1,217 @@
-
+from django.db.models import Q
 from django.http import JsonResponse
+from django.utils import timezone
+from django.core.cache import cache
+from .cache import get_list_cache_key
+from config.decorators import rate_limit
+from django.db import transaction
+from django.utils.translation import gettext as _
 
+from rest_framework import viewsets, status
+from rest_framework.decorators import action
+from rest_framework.response import Response
+
+from .models import CourseCategory, Course, CourseMaterial
+
+from .tasks import (
+    notify_teacher_course_created,
+    notify_students_new_material,
+)
+
+from .serializers import (
+    CourseCategorySerializer,
+    CourseSerializer,
+    CourseMaterialSerializer,
+)
+
+from .permissions import (
+    CourseCategoryPermission,
+    CoursePermission,
+    CourseMaterialPermission,
+    is_admin,
+)
 
 def courses_home(request):
-    return JsonResponse({
-        "message": "Courses app is working",
-    })
+    return JsonResponse({"message": _("Courses app is working")})
+
+class CachedListMixin:
+    def list(self, request, *args, **kwargs):
+        key = get_list_cache_key(request, self.__class__.__name__)
+
+        cached_data = cache.get(key)
+
+        if cached_data is not None:
+            response = Response(cached_data)
+            response["X-Cache"] = "HIT"
+            return response
+        response = super().list(request, *args, **kwargs)
+
+        if response.status_code == 200:
+            cache.set(key, response.data, timeout=300)
+            response["X-Cache"] = "MISS"
+        return response
+
+    
+class CourseCategoryViewSet(CachedListMixin, viewsets.ModelViewSet):
+
+    queryset = CourseCategory.objects.all()
+    serializer_class = CourseCategorySerializer
+    permission_classes = [CourseCategoryPermission]
+
+    @rate_limit(scope="user", limit=10, period=60)
+    def create(self, request, *args, **kwargs):
+        return super().create(request, *args, **kwargs)
+
+
+class CourseViewSet(CachedListMixin, viewsets.ModelViewSet):
+    serializer_class = CourseSerializer
+    permission_classes = [CoursePermission]
+
+    def get_queryset(self):
+        user = self.request.user
+        queryset = Course.objects.select_related(
+            "teacher", "category"
+        )
+
+        if not user.is_authenticated:
+            return queryset.none()
+
+        if is_admin(user):
+            return queryset
+
+        if user.role == "teacher":
+            return queryset.filter(
+                Q(status=Course.Status.ACTIVE) 
+                | Q(teacher=user)
+            )
+
+        return queryset.filter(status=Course.Status.ACTIVE)
+
+    def perform_create(self, serializer):
+
+        course = serializer.save(
+            teacher=self.request.user
+        )
+
+        transaction.on_commit(
+            lambda: notify_teacher_course_created.delay(
+                course.id
+            )
+        )
+
+    @rate_limit(scope="user", limit=5, period=60)
+    def create(self, request, *args, **kwargs):
+        return super().create(request, *args, **kwargs)
+
+    @action(
+        detail=False,
+        methods=["get"],
+        url_path="my-courses"
+    )
+    def my_courses(self, request):
+        user = request.user
+
+        if is_admin(user):
+            courses = self.get_queryset()
+
+        elif user.role == "student":
+            from apps.enrollments.models import Enrollment
+
+            names = Enrollment.objects.filter(
+                student=user,
+                status=Enrollment.Status.APPROVED,
+            ).values_list("course_name", flat=True)
+
+            courses = self.get_queryset().filter(
+                title__in=names
+            )
+
+        else:
+            courses = self.get_queryset().filter(
+                teacher=user
+            )
+
+        serializer = self.get_serializer(
+            courses, many=True
+        )
+
+        return Response(serializer.data)
+
+    @action(detail=True, methods=["post"])
+    @rate_limit(scope="user_or_ip", limit=10, period=60)
+    def activate(self, request, pk=None):
+        course = self.get_object()
+        if (
+            course.end_date
+            and course.end_date < timezone.localdate()
+        ):
+            return Response(
+                {"detail": _("Course has already ended.")},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        course.status = Course.Status.ACTIVE
+        course.save(update_fields=["status"])
+
+        return Response({
+            "message": _("Course activated successfully."),
+            "status": course.status,
+        })
+
+    @action(detail=True, methods=["post"])
+    @rate_limit(scope="user_or_ip", limit=10, period=60)
+    def deactivate(self, request, pk=None):
+        course = self.get_object()
+        course.status = Course.Status.INACTIVE
+        course.save(update_fields=["status"])
+
+        return Response({
+            "message": _("Course deactivated successfully."),
+            "status": course.status,
+        })
+
+    @action(detail=True, methods=["get"])
+    def materials(self, request, pk=None):
+        course = self.get_object()
+        serializer = CourseMaterialSerializer(
+            course.materials.all(), 
+            many=True, 
+            context=self.get_serializer_context(),
+        )
+        return Response(serializer.data)
+
+class CourseMaterialViewSet(CachedListMixin, viewsets.ModelViewSet):
+    serializer_class = CourseMaterialSerializer
+    permission_classes = [CourseMaterialPermission]
+
+    def get_queryset(self):
+        user = self.request.user
+        queryset = CourseMaterial.objects.select_related("course", "course__teacher")
+
+        if not user.is_authenticated:
+            return queryset.none()
+
+        if is_admin(user):
+            return queryset
+
+        if user.role == "teacher":
+            return queryset.filter(
+                Q(course__status=Course.Status.ACTIVE) 
+                | Q(course__teacher=user)
+            )
+
+        return queryset.filter(course__status=Course.Status.ACTIVE)
+
+    @rate_limit(scope="user", limit=10, period=60)
+    def create(self, request, *args, **kwargs):
+        return super().create(request, *args, **kwargs)
+
+
+    def perform_create(self, serializer):
+
+        material = serializer.save()
+
+        transaction.on_commit(
+            lambda: notify_students_new_material.delay(
+                material.id
+            )
+        )
