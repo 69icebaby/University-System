@@ -50,6 +50,7 @@ class Course(models.Model):
         default=Status.ACTIVE,
     )
 
+    end_date = models.DateField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
