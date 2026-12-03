@@ -26,7 +26,6 @@ INSTALLED_APPS = [
     "apps.enrollments",
     "apps.assignments",
     "apps.notifications",
-    "rest_framework",
     "drf_spectacular",
 ]
 
@@ -37,13 +36,13 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
-    # Custom preferred-language middleware (reads/writes Redis & activates EN/RU/KZ)
-    # apps.accounts.middleware.PreferredLanguageMiddleware
+    "apps.accounts.token_middleware.BearerTokenMiddleware",
+    "apps.accounts.middleware.PreferredLanguageMiddleware",
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-ROOT_URLCONF = 'config.urls'
+ROOT_URLCONF = 'settings.urls'
 
 TEMPLATES = [
     {
@@ -60,7 +59,7 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = 'config.wsgi.application'
+WSGI_APPLICATION = 'settings.wsgi.application'
 
 
 # Database
@@ -149,16 +148,6 @@ CACHES = {
 
 CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL", REDIS_URL)
 CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
-CELERY_BEAT_SCHEDULE = {
-    "maintain-notifications-every-minute": {
-        "task": "apps.notifications.tasks.maintain_notifications",
-        "schedule": 60.0,
-    },
-}
-EMAIL_BACKEND = os.environ.get(
-    "EMAIL_BACKEND",
-    "django.core.mail.backends.console.EmailBackend",
-)
 DEFAULT_FROM_EMAIL = os.environ.get(
     "DEFAULT_FROM_EMAIL",
     "notifications@university.local",
@@ -184,9 +173,17 @@ CELERY_RESULT_SERIALIZER = "json"
 CELERY_TIMEZONE = "Asia/Almaty"
 
 CELERY_BEAT_SCHEDULE = {
+    "maintain-notifications-every-minute": {
+        "task": "apps.notifications.tasks.maintain_notifications",
+        "schedule": 60.0,
+    },
     "deactivate-expired-courses": {
         "task": "apps.courses.tasks.deactivate_expired_courses",
         "schedule": crontab(hour=0, minute=0),
+    },
+    "daily-incomplete-account-profile-reminders": {
+        "task": "apps.accounts.tasks.remind_incomplete_profiles",
+        "schedule": 86400.0,
     },
 }
 
