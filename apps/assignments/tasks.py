@@ -1,4 +1,3 @@
-
 from datetime import timedelta
 
 from celery import shared_task
@@ -44,12 +43,10 @@ def notify_upcoming_assignment_deadlines():
             student = enrollment.student
             language = get_user_language(student)
 
-            title = f"Assignment deadline: {assignment.id}"
-
             with override(language):
                 notification, created = Notification.objects.get_or_create(
                     recipient=student,
-                    title=title,
+                    title=_("Assignment deadline: {id}").format(id=assignment.id),
                     message=_(
                         "The assignment '{title}' is due on {due_date}."
                     ).format(
@@ -84,7 +81,7 @@ def notify_student_graded(grade_id):
     with override(language):
         notification, created = Notification.objects.get_or_create(
             recipient=student,
-            title=f"Grade published: {grade.id}",
+            title=_("Grade published: {id}").format(id=grade.id),
             message=_(
                 "Your submission for '{title}' has been graded. Score: {score}/{maximum}."
             ).format(
