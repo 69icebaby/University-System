@@ -198,3 +198,46 @@ msgstr "Профиль бұрыннан бар."
 
 msgid "Valid profile data and user are required."
 msgstr "Профиль мен пайдаланушының дұрыс деректерін көрсету қажет."
+
+msgid "You do not have permission to access this notification."
+msgstr "Бұл хабарландыруды көруге рұқсатыңыз жоқ."
+
+msgid "You do not have permission to manage announcements."
+msgstr "Хабарландыруларды басқаруға рұқсатыңыз жоқ."
+
+msgid "Request limit exceeded. Try again later."
+msgstr "Сұраулар шегінен асып кетті. Кейінірек қайталап көріңіз."
+
+msgid "Only failed notifications can be retried."
+msgstr "Тек жеткізілмеген хабарландыруларды қайта жіберуге болады."
+
+msgid "Recipient has no email address."
+msgstr "Алушының электрондық пошта мекенжайы көрсетілмеген."
+
+msgid "Email delivery failed. It will be retried."
+msgstr "Хабарландыруды электрондық поштаға жіберу сәтсіз аяқталды. Қайта жіберіледі."
+
+msgid "Email delivery failed after the maximum number of attempts."
+msgstr "Хабарландыруды электрондық поштаға жіберудің барлық әрекеті сәтсіз аяқталды."
+
+msgid "This field may not be blank."
+msgstr "Бұл өріс бос болмауы керек."
+
+msgid "Not a valid string."
+msgstr "Мәтінді дұрыс енгізіңіз."
+
+#, python-brace-format
+msgid "Ensure this field has no more than {max_length} characters."
+msgstr "Бұл өрістегі таңбалар саны {max_length}-тен аспауы керек."
+
+msgid "Pending"
+msgstr "Күтуде"
+
+msgid "Sending"
+msgstr "Жіберілуде"
+
+msgid "Sent"
+msgstr "Жіберілді"
+
+msgid "Failed"
+msgstr "Жіберілмеді"

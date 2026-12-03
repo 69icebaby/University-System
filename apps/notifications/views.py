@@ -3,6 +3,7 @@ import logging
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from kombu.exceptions import OperationalError
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
@@ -68,7 +69,7 @@ class NotificationViewSet(viewsets.ModelViewSet):
         notification = self.get_object()
         if notification.delivery_status != Notification.DeliveryStatus.FAILED:
             return Response(
-                {"detail": "Only failed notifications can be retried."},
+                {"detail": _("Only failed notifications can be retried.")},
                 status=status.HTTP_409_CONFLICT,
             )
 

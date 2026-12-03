@@ -2,6 +2,7 @@ from functools import wraps
 from typing import Callable, Literal
 
 from django.core.cache import cache
+from django.utils.translation import gettext_lazy as _
 from rest_framework.response import Response
 from rest_framework import status
 
@@ -54,7 +55,7 @@ def rate_limit(
 
             if request_count > max_requests:
                 return Response(
-                    {"detail": "Request limit exceeded. Try again later."},
+                    {"detail": _("Request limit exceeded. Try again later.")},
                     status=status.HTTP_429_TOO_MANY_REQUESTS,
                     headers={"Retry-After": str(period_seconds)},
                 )
