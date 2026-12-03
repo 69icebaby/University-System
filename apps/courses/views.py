@@ -3,7 +3,7 @@ from django.http import JsonResponse
 from django.utils import timezone
 from django.core.cache import cache
 from .cache import get_list_cache_key
-from config.decorators import rate_limit
+from settings.decorators import rate_limit
 from django.db import transaction
 from django.utils.translation import gettext as _
 
