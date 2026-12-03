@@ -1,33 +1,60 @@
 from celery import shared_task
 
+from django.db import transaction
+from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import override
+
 from apps.notifications.models import Notification
 from apps.enrollments.models import Enrollment
 
 from .models import Course, CourseMaterial
 
-from django.db import transaction
-from django.utils import timezone
+
+def get_user_language(user):
+    language = getattr(user, "preferred_language", "en")
+    language = (language or "en").lower()
+
+    if language == "kz":
+        language = "kk"
+
+    return language if language in ("en", "ru", "kk") else "en"
+
+
+def get_translated_title(obj, language):
+    return getattr(obj, f"title_{language}", "") or obj.title
 
 
 @shared_task
 def notify_teacher_course_created(course_id):
+
     course = Course.objects.filter(
         id=course_id
     ).select_related("teacher").first()
 
     if not course:
         return 0
-    
-    Notification.objects.get_or_create(
-        recipient=course.teacher,
-        title=f"Course created: {course.code}",
-        message=f"Your course '{course.title}' has been created.",
-    )
+
+    language = get_user_language(course.teacher)
+
+    with override(language):
+
+        Notification.objects.get_or_create(
+            recipient=course.teacher,
+            title=_("Course created: {code}").format(
+                code=course.code
+            ),
+            message=_("Your course '{title}' has been created.").format(
+                title=get_translated_title(course, language)
+            ),
+        )
 
     return 1
 
+
 @shared_task
 def notify_students_new_material(material_id):
+
     material = CourseMaterial.objects.filter(
         id=material_id
     ).select_related("course").first()
@@ -38,46 +65,70 @@ def notify_students_new_material(material_id):
     enrollments = Enrollment.objects.filter(
         course_name=material.course.title,
         status=Enrollment.Status.APPROVED,
-    ).values_list("student_id", flat=True).distinct()
+    ).select_related("student")
 
     count = 0
 
-    for student_id in enrollments:
+    for enrollment in enrollments:
 
-        _, created = Notification.objects.get_or_create(
-            recipient_id=student_id,
-            title=f"New material #{material.id}",
-            message=(
-                f"New material '{material.title}' "
-                f"is available in {material.course.title}."
-            ),
-        )
+        student = enrollment.student
+        language = get_user_language(student)
+
+        with override(language):
+
+            _, created = Notification.objects.get_or_create(
+                recipient=student,
+                title=_("New material #{id}").format(
+                    id=material.id
+                ),
+                message=_(
+                    "New material '{material}' is available in {course}."
+                ).format(
+                    material=get_translated_title(material, language),
+                    course=get_translated_title(material.course, language),
+                ),
+            )
 
         count += int(created)
 
     return count
 
+
 @shared_task
 def deactivate_expired_courses():
+
     today = timezone.localdate()
+
     courses = Course.objects.filter(
+        status=Course.Status.ACTIVE,
         end_date__lt=today,
-        status=Course.Status.ACTIVE
-    )
+    ).select_related("teacher")
 
     count = 0
 
     for course in courses:
+
         with transaction.atomic():
+
             course.status = Course.Status.INACTIVE
             course.save(update_fields=["status"])
-            Notification.objects.get_or_create(
-                recipient=course.teacher,
-                title=f"Course ended: {course.code}",
-                message=(
-                    f"Your course '{course.title}' has ended and is now inactive."
-                ),
-            )
+
+            language = get_user_language(course.teacher)
+
+            with override(language):
+
+                Notification.objects.get_or_create(
+                    recipient=course.teacher,
+                    title=_("Course ended: {code}").format(
+                        code=course.code
+                    ),
+                    message=_(
+                        "The course '{title}' has ended and is now inactive."
+                    ).format(
+                        title=get_translated_title(course, language)
+                    ),
+                )
+
         count += 1
 
     return count

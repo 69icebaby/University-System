@@ -5,6 +5,7 @@ from django.core.cache import cache
 from .cache import get_list_cache_key
 from config.decorators import rate_limit
 from django.db import transaction
+from django.utils.translation import gettext as _
 
 from rest_framework import viewsets, status
 from rest_framework.decorators import action
@@ -31,7 +32,7 @@ from .permissions import (
 )
 
 def courses_home(request):
-    return JsonResponse({"message": "Courses app is working"})
+    return JsonResponse({"message": _("Courses app is working")})
 
 class CachedListMixin:
     def list(self, request, *args, **kwargs):
@@ -145,14 +146,14 @@ class CourseViewSet(CachedListMixin, viewsets.ModelViewSet):
             and course.end_date < timezone.localdate()
         ):
             return Response(
-                {"detail": "Course has already ended."},
+                {"detail": _("Course has already ended.")},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         course.status = Course.Status.ACTIVE
         course.save(update_fields=["status"])
 
         return Response({
-            "message": "Course activated successfully.",
+            "message": _("Course activated successfully."),
             "status": course.status,
         })
 
@@ -164,7 +165,7 @@ class CourseViewSet(CachedListMixin, viewsets.ModelViewSet):
         course.save(update_fields=["status"])
 
         return Response({
-            "message": "Course deactivated successfully.",
+            "message": _("Course deactivated successfully."),
             "status": course.status,
         })
 

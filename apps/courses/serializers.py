@@ -1,25 +1,76 @@
 from rest_framework import serializers
+from django.utils.translation import get_language
+from django.utils.translation import gettext_lazy as _
+
 from .models import CourseCategory, Course, CourseMaterial
 
-class CourseCategorySerializer(serializers.ModelSerializer):
+
+class TranslationMixin:
+
+    translation_fields = ()
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+
+        language = (get_language() or "en").split("-")[0]
+
+        if language == "kz":
+            language = "kk"
+
+        if language in ["ru", "kk"]:
+            for field in self.translation_fields:
+                translated = getattr(
+                    instance,
+                    f"{field}_{language}",
+                    "",
+                )
+
+                if translated:
+                    data[field] = translated
+
+        return data
+
+
+class CourseCategorySerializer(
+    TranslationMixin,
+    serializers.ModelSerializer,
+):
+
+    translation_fields = ("name", "description")
+
     class Meta:
         model = CourseCategory
         fields = "__all__"
 
-class CourseSerializer(serializers.ModelSerializer):
+
+class CourseSerializer(
+    TranslationMixin,
+    serializers.ModelSerializer,
+):
+
+    translation_fields = ("title", "description")
+
     class Meta:
         model = Course
         fields = "__all__"
-        read_only_fields = ("teacher",  "created_at")
+        read_only_fields = ("teacher", "created_at")
 
     def validate_credits(self, value):
         if value < 1:
             raise serializers.ValidationError(
-                "Credits must be greater than zero."
+                _("Credits must be greater than zero.")
             )
+
         return value
 
-class CourseMaterialSerializer(serializers.ModelSerializer):
+
+class CourseMaterialSerializer(
+    TranslationMixin,
+    serializers.ModelSerializer,
+):
+
+    translation_fields = ("title", "description")
+
     class Meta:
         model = CourseMaterial
         fields = "__all__"
@@ -28,12 +79,13 @@ class CourseMaterialSerializer(serializers.ModelSerializer):
     def validate_course(self, course):
         user = self.context["request"].user
 
-        if(
+        if (
             user.role != "admin"
             and not user.is_superuser
             and course.teacher_id != user.id
         ):
             raise serializers.ValidationError(
-                "You cannot manage materials of this course."
+                _("You cannot manage materials of this course.")
             )
+
         return course

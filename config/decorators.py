@@ -6,6 +6,7 @@ from functools import wraps
 from django.core.cache import cache
 from rest_framework import status
 from rest_framework.response import Response
+from django.utils.translation import gettext as _
 
 
 def rate_limit(scope="user_or_ip", limit=10, period=60):
@@ -27,7 +28,7 @@ def rate_limit(scope="user_or_ip", limit=10, period=60):
             if scope == "user":
                 if not user.is_authenticated:
                     return Response(
-                        {"detail": "Authentication required."},
+                        {"detail": _("Authentication required.")},
                         status=status.HTTP_401_UNAUTHORIZED,
                     )
 
@@ -66,7 +67,7 @@ def rate_limit(scope="user_or_ip", limit=10, period=60):
 
                 return Response(
                     {
-                        "detail": "Too many requests.",
+                        "detail": _("Too many requests."),
                         "retry_after": retry_after,
                     },
                     status=status.HTTP_429_TOO_MANY_REQUESTS,
