@@ -20,9 +20,48 @@ from .tasks import send_password_reset_code, send_welcome_message
 User = get_user_model()
 permissions = AccountPermissions()
 MESSAGES = {
-    "en": {"denied": "Permission denied.", "welcome": "Account created."},
-    "ru": {"denied": "Недостаточно прав.", "welcome": "Учётная запись создана."},
-    "kk": {"denied": "Рұқсат жоқ.", "welcome": "Тіркелгі жасалды."},
+    "en": {"denied": "Permission denied.",
+            "welcome": "Account created.",
+            "method": "Method not allowed.",
+            "json": "Request body must be a JSON object.",
+            "invalid": "Invalid input.",
+            "required": "This field is required.",
+            "credentials": "Invalid credentials.",
+            "reset_sent": "If the account exists, a reset code has been sent.",
+            "reset_invalid": "Invalid or expired reset code.",
+            "password_changed": "Password changed.",
+            "profile_mismatch": "Profile type does not match the account role.",
+            "profile_exists": "Profile already exists.",    
+            "profile_required": "Valid profile data and user are required."
+           },
+    "ru": {"denied": "Недостаточно прав.",
+            "welcome": "Учётная запись создана.",
+            "method": "Метод не разрешён.",
+            "json": "Тело запроса должно быть JSON-объектом.",
+            "invalid": "Неверные данные.",
+            "required": "Это поле обязательно.",
+            "credentials": "Неверные учётные данные.",
+            "reset_sent": "Если учётная запись существует, код сброса был отправлен.",
+            "reset_invalid": "Неверный или просроченный код сброса.",
+            "password_changed": "Пароль изменён.",
+            "profile_mismatch": "Тип профиля не соответствует роли учётной записи.",
+            "profile_exists": "Профиль уже существует.",
+            "profile_required": "Требуются действительные данные профиля и пользователь."
+             },
+    "kk": {"denied": "Рұқсат жоқ.",
+            "welcome": "Тіркелгі жасалды.",
+            "method": "Әдіс рұқсат етілмеген.",
+            "json": "Сұрау денесі JSON объектісі болуы керек.",
+            "invalid": "Жарамсыз енгізу.",
+            "required": "Бұл өріс міндетті.",
+            "credentials": "Жарамсыз тіркелгі деректері.",
+            "reset_sent": "Егер тіркелгі бар болса, қалпына келтіру коды жіберілді.",
+            "reset_invalid": "Жарамсыз немесе мерзімі өткен қалпына келтіру коды.",
+            "password_changed": "Құпия сөз өзгертілді.",    
+            "profile_mismatch": "Профиль түрі тіркелгі рөліне сәйкес келмейді.",
+            "profile_exists": "Профиль бұрыннан бар.",
+            "profile_required": "Дұрыс профиль деректері мен пайдаланушы қажет."
+             },
 }
 
 
@@ -60,7 +99,7 @@ def _token_key(token):
 @rate_limit(scope="ip", limit=8, period="minute")
 def register(request):
     if request.method != "POST":
-        return JsonResponse({"detail": "Method not allowed."}, status=405)
+        return JsonResponse({"detail": _message(request, "method")}, status=405)
     try:
         data = _body(request)
         values = validate_user(data, creating=True)
@@ -97,7 +136,7 @@ def login_view(request):
 @rate_limit(scope="user_or_ip", limit=30, period="minute")
 def logout_view(request):
     if request.method != "POST":
-        return JsonResponse({"detail": "Method not allowed."}, status=405)
+        return JsonResponse({"detail": _message(request, "method")}, status=405)
     if not _allowed(request, "logout"):
         return JsonResponse({"detail": _message(request, "denied")}, status=403)
     auth = request.META.get("HTTP_AUTHORIZATION", "")
@@ -276,12 +315,12 @@ def _profiles(request, kind, pk=None):
             if user.role != role:
                 return JsonResponse({"detail": _message(request, "denied")}, status=403)
         if user.role != role:
-            return JsonResponse({"detail": "Profile type does not match the account role."}, status=400)
+            return JsonResponse({"detail": _message(request, "profile_mismatch")}, status=400)
         obj, created = model.objects.get_or_create(user=user, defaults=values)
         if not created:
-            return JsonResponse({"detail": "Profile already exists."}, status=409)
+            return JsonResponse({"detail": _message(request, "profile_exists")}, status=409)
     except (ValueError, KeyError, TypeError):
-        return JsonResponse({"detail": "Valid profile data and user are required."}, status=400)
+        return JsonResponse({"detail": _message(request, "profile_required")}, status=400)
     return JsonResponse(serializer(obj), status=201)
 
 
