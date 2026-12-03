@@ -99,7 +99,7 @@ def _token_key(token):
 @rate_limit(scope="ip", limit=8, period="minute")
 def register(request):
     if request.method != "POST":
-        return JsonResponse({"detail": "Method not allowed."}, status=405)
+        return JsonResponse({"detail": _message(request, "method")}, status=405)
     try:
         data = _body(request)
         values = validate_user(data, creating=True)
@@ -315,12 +315,12 @@ def _profiles(request, kind, pk=None):
             if user.role != role:
                 return JsonResponse({"detail": _message(request, "denied")}, status=403)
         if user.role != role:
-            return JsonResponse({"detail": "Profile type does not match the account role."}, status=400)
+            return JsonResponse({"detail": _message(request, "profile_mismatch")}, status=400)
         obj, created = model.objects.get_or_create(user=user, defaults=values)
         if not created:
-            return JsonResponse({"detail": "Profile already exists."}, status=409)
+            return JsonResponse({"detail": _message(request, "profile_exists")}, status=409)
     except (ValueError, KeyError, TypeError):
-        return JsonResponse({"detail": "Valid profile data and user are required."}, status=400)
+        return JsonResponse({"detail": _message(request, "profile_required")}, status=400)
     return JsonResponse(serializer(obj), status=201)
 
 
@@ -329,6 +329,9 @@ def student_profiles(request, pk=None):
     return _profiles(request, "student", pk)
 
 
+@rate_limit(scope="user_or_ip", limit=120, period="minute")
+def teacher_profiles(request, pk=None):
+    return _profiles(request, "teacher", pk)
 @rate_limit(scope="user_or_ip", limit=120, period="minute")
 def teacher_profiles(request, pk=None):
     return _profiles(request, "teacher", pk)
