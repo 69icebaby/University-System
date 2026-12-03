@@ -248,3 +248,39 @@ msgstr "Отправлено"
 
 msgid "Failed"
 msgstr "Ошибка отправки"
+
+msgid "Approved"
+msgstr "Одобрено"
+
+msgid "Rejected"
+msgstr "Отклонено"
+
+msgid "Cancelled"
+msgstr "Отменено"
+
+msgid "Monday"
+msgstr "Понедельник"
+
+msgid "Tuesday"
+msgstr "Вторник"
+
+msgid "Wednesday"
+msgstr "Среда"
+
+msgid "Thursday"
+msgstr "Четверг"
+
+msgid "Friday"
+msgstr "Пятница"
+
+msgid "Saturday"
+msgstr "Суббота"
+
+msgid "End time must be later than start time."
+msgstr "Время окончания должно быть позже времени начала."
+
+msgid "Only staff can change enrollment status."
+msgstr "Только персонал может изменять статус заявки."
+
+msgid "Enrollment for this course already exists."
+msgstr "Заявка на этот курс уже существует."

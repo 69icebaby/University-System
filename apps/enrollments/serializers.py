@@ -1,3 +1,4 @@
+from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
 from .models import Enrollment, Group, Schedule
@@ -19,7 +20,7 @@ class ScheduleSerializer(serializers.ModelSerializer):
         end_time = attrs.get("end_time", getattr(self.instance, "end_time", None))
         if start_time and end_time and end_time <= start_time:
             raise serializers.ValidationError(
-                {"end_time": "Время окончания должно быть позже времени начала."}
+                {"end_time": _("End time must be later than start time.")}
             )
         return attrs
 
@@ -43,7 +44,7 @@ class EnrollmentSerializer(serializers.ModelSerializer):
                 attrs["status"] = Enrollment.Status.PENDING
             elif attrs["status"] != self.instance.status:
                 raise serializers.ValidationError(
-                    {"status": "Только персонал может изменять статус заявки."}
+                    {"status": _("Only staff can change enrollment status.")}
                 )
 
         # Проверка на повторную запись студента на тот же курс
@@ -55,7 +56,7 @@ class EnrollmentSerializer(serializers.ModelSerializer):
                 qs = qs.exclude(pk=self.instance.pk)
             if qs.exists():
                 raise serializers.ValidationError(
-                    {"non_field_errors": ["Заявка на этот курс уже существует."]}
+                    {"non_field_errors": [_("Enrollment for this course already exists.")]}
                 )
 
         return attrs

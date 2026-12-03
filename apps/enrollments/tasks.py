@@ -4,6 +4,7 @@ import logging
 from celery import shared_task
 from django.apps import apps
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 logger = logging.getLogger(__name__)
 
@@ -13,16 +14,28 @@ def process_enrollment_status_change(enrollment_id: int, previous_status: str) -
     Enrollment = apps.get_model("enrollments", "Enrollment")
     enrollment = Enrollment.objects.select_related("student", "course").filter(pk=enrollment_id).first()
     if not enrollment:
-        logger.warning("Enrollment %s not found for status transition from %s", enrollment_id, previous_status)
+        logger.warning(
+            _(
+                "Enrollment %(enrollment_id)s not found for status transition from %(previous_status)s"
+            ),
+            {
+                "enrollment_id": enrollment_id,
+                "previous_status": previous_status,
+            },
+        )
         return {"enrollment_id": enrollment_id, "status": "missing"}
 
     logger.info(
-        "Enrollment %s changed status: %s -> %s (student=%s, course=%s)",
-        enrollment.id,
-        previous_status,
-        enrollment.status,
-        enrollment.student_id,
-        enrollment.course_id,
+        _(
+            "Enrollment %(enrollment_id)s changed status: %(previous_status)s -> %(current_status)s (student=%(student_id)s, course=%(course_id)s)"
+        ),
+        {
+            "enrollment_id": enrollment.id,
+            "previous_status": previous_status,
+            "current_status": enrollment.status,
+            "student_id": enrollment.student_id,
+            "course_id": enrollment.course_id,
+        },
     )
     return {
         "enrollment_id": enrollment.id,
@@ -50,7 +63,13 @@ def recalculate_course_enrollment_stats(course_id: int) -> dict:
         "rejected": rejected_count,
         "cancelled": cancelled_count,
     }
-    logger.info("Recalculated enrollment stats for course %s: %s", course_id, stats)
+    logger.info(
+        _("Recalculated enrollment stats for course %(course_id)s: %(stats)s"),
+        {
+            "course_id": course_id,
+            "stats": stats,
+        },
+    )
     return stats
 
 
@@ -69,7 +88,13 @@ def expire_stale_pending_enrollments(days: int = 14) -> dict:
     for course_id in affected_course_ids:
         recalculate_course_enrollment_stats.delay(course_id)
 
-    logger.info("Expired %s stale pending enrollments older than %s days", expired_count, days)
+    logger.info(
+        _("Expired %(expired_count)s stale pending enrollments older than %(days)s days"),
+        {
+            "expired_count": expired_count,
+            "days": days,
+        },
+    )
     return {
         "expired_count": expired_count,
         "days": days,
