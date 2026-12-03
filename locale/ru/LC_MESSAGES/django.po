@@ -165,3 +165,43 @@ msgstr "Требуется авторизация."
 #: .\settings\decorators.py:70
 msgid "Too many requests."
 msgstr "Слишком много запросов."
+
+#: apps/accounts/views.py
+msgid "Permission denied."
+msgstr "Недостаточно прав."
+
+msgid "Account created."
+msgstr "Учётная запись создана."
+
+msgid "Method not allowed."
+msgstr "Метод не разрешён."
+
+msgid "Request body must be a JSON object."
+msgstr "Тело запроса должно быть JSON-объектом."
+
+msgid "Invalid input."
+msgstr "Некорректные данные."
+
+msgid "This field is required."
+msgstr "Это поле обязательно."
+
+msgid "Invalid credentials."
+msgstr "Неверные учётные данные."
+
+msgid "If the account exists, a reset code has been sent."
+msgstr "Если учётная запись существует, код сброса пароля отправлен."
+
+msgid "Invalid or expired reset code."
+msgstr "Неверный или просроченный код сброса пароля."
+
+msgid "Password changed."
+msgstr "Пароль изменён."
+
+msgid "Profile type does not match the account role."
+msgstr "Тип профиля не соответствует роли учётной записи."
+
+msgid "Profile already exists."
+msgstr "Профиль уже существует."
+
+msgid "Valid profile data and user are required."
+msgstr "Необходимо указать корректные данные профиля и пользователя."
