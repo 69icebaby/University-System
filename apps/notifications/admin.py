@@ -9,10 +9,13 @@ class NotificationAdmin(admin.ModelAdmin):
         "title",
         "recipient",
         "is_read",
+        "delivery_status",
+        "delivery_attempts",
         "created_at",
     )
     list_filter = (
         "is_read",
+        "delivery_status",
         "created_at",
     )
     search_fields = (
@@ -21,7 +24,14 @@ class NotificationAdmin(admin.ModelAdmin):
         "recipient__username",
     )
     list_editable = ("is_read",)
-    readonly_fields = ("created_at",)
+    readonly_fields = (
+        "created_at",
+        "delivery_attempts",
+        "delivery_started_at",
+        "next_attempt_at",
+        "delivered_at",
+        "last_delivery_error",
+    )
     date_hierarchy = "created_at"
 
 
