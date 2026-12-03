@@ -2,119 +2,101 @@ from datetime import timedelta
 import logging
 
 from celery import shared_task
-from django.core.cache import cache
-from django.db import DatabaseError
+from django.apps import apps
 from django.utils import timezone
-
-from .models import Enrollment, Schedule
+from django.utils.translation import gettext as _
 
 logger = logging.getLogger(__name__)
 
 
-@shared_task(bind=True, max_retries=3, default_retry_delay=30)
-def process_enrollment_status_change(
-    self,
-    enrollment_id: int,
-    previous_status: str | None = None,
-) -> dict:
-    """
-    On-demand task: processes status changes on an Enrollment, updates cached
-    approved-student count for the course in Redis, and triggers notification logic.
-    """
-    try:
-        enrollment = Enrollment.objects.select_related("student", "course").get(pk=enrollment_id)
-    except Enrollment.DoesNotExist:
-        return {"status": "missing", "enrollment_id": enrollment_id}
-    except DatabaseError as exc:
-        raise self.retry(exc=exc)
-
-    approved_count = Enrollment.objects.filter(
-        course_id=enrollment.course_id,
-        status=Enrollment.Status.APPROVED,
-    ).count()
-
-    cache_key = f"enrollments:course:{enrollment.course_id}:approved_count"
-    cache.set(cache_key, approved_count, timeout=3600)
-
-    notified = False
-    try:
-        from apps.notifications.models import Notification
-
-        message = (
-            f"Enrollment for '{enrollment.course}' changed from "
-            f"{previous_status or 'unknown'} to {enrollment.status}."
-        )
-        if hasattr(Notification, "recipient"):
-            Notification.objects.create(recipient=enrollment.student, message=message)
-            notified = True
-        elif hasattr(Notification, "user"):
-            Notification.objects.create(user=enrollment.student, message=message)
-            notified = True
-    except ImportError:
-        notified = False
-    except Exception as exc:
+@shared_task
+def process_enrollment_status_change(enrollment_id: int, previous_status: str) -> dict:
+    Enrollment = apps.get_model("enrollments", "Enrollment")
+    enrollment = Enrollment.objects.select_related("student", "course").filter(pk=enrollment_id).first()
+    if not enrollment:
         logger.warning(
-            "Failed to create notification for enrollment %s: %s",
-            enrollment.id,
-            exc,
+            _(
+                "Enrollment %(enrollment_id)s not found for status transition from %(previous_status)s"
+            ),
+            {
+                "enrollment_id": enrollment_id,
+                "previous_status": previous_status,
+            },
         )
-        notified = False
+        return {"enrollment_id": enrollment_id, "status": "missing"}
 
+    logger.info(
+        _(
+            "Enrollment %(enrollment_id)s changed status: %(previous_status)s -> %(current_status)s (student=%(student_id)s, course=%(course_id)s)"
+        ),
+        {
+            "enrollment_id": enrollment.id,
+            "previous_status": previous_status,
+            "current_status": enrollment.status,
+            "student_id": enrollment.student_id,
+            "course_id": enrollment.course_id,
+        },
+    )
     return {
         "enrollment_id": enrollment.id,
-        "course_id": enrollment.course_id,
         "previous_status": previous_status,
         "current_status": enrollment.status,
-        "approved_count": approved_count,
-        "notified": notified,
     }
 
 
-@shared_task(bind=True, max_retries=3, default_retry_delay=30)
-def recalculate_course_enrollment_stats(self, course_id: int) -> dict:
-    """
-    On-demand task: aggregates enrollment counts by status and weekly schedule
-    session count for a course, storing the summary in Redis.
-    """
-    try:
-        qs = Enrollment.objects.filter(course_id=course_id)
-        stats = {
-            "course_id": course_id,
-            "total": qs.count(),
-            "pending": qs.filter(status=Enrollment.Status.PENDING).count(),
-            "approved": qs.filter(status=Enrollment.Status.APPROVED).count(),
-            "rejected": qs.filter(status=Enrollment.Status.REJECTED).count(),
-            "cancelled": qs.filter(status=Enrollment.Status.CANCELLED).count(),
-            "schedule_slots": Schedule.objects.filter(course_id=course_id).count(),
-        }
-    except DatabaseError as exc:
-        raise self.retry(exc=exc)
+@shared_task
+def recalculate_course_enrollment_stats(course_id: int) -> dict:
+    Enrollment = apps.get_model("enrollments", "Enrollment")
+    qs = Enrollment.objects.filter(course_id=course_id)
 
-    cache.set(f"enrollments:course:{course_id}:stats", stats, timeout=1800)
+    total_count = qs.count()
+    approved_count = qs.filter(status=Enrollment.Status.APPROVED).count()
+    pending_count = qs.filter(status=Enrollment.Status.PENDING).count()
+    rejected_count = qs.filter(status=Enrollment.Status.REJECTED).count()
+    cancelled_count = qs.filter(status=Enrollment.Status.CANCELLED).count()
+
+    stats = {
+        "course_id": course_id,
+        "total": total_count,
+        "approved": approved_count,
+        "pending": pending_count,
+        "rejected": rejected_count,
+        "cancelled": cancelled_count,
+    }
+    logger.info(
+        _("Recalculated enrollment stats for course %(course_id)s: %(stats)s"),
+        {
+            "course_id": course_id,
+            "stats": stats,
+        },
+    )
     return stats
 
 
 @shared_task
-def expire_stale_pending_enrollments(hours: int = 48) -> dict:
-    """
-    Periodic task: cancels pending enrollments older than `hours` so stale
-    requests do not stay stuck indefinitely.
-    """
-    cutoff = timezone.now() - timedelta(hours=hours)
+def expire_stale_pending_enrollments(days: int = 14) -> dict:
+    Enrollment = apps.get_model("enrollments", "Enrollment")
+    cutoff = timezone.now() - timedelta(days=days)
+
     stale_qs = Enrollment.objects.filter(
         status=Enrollment.Status.PENDING,
         enrolled_at__lt=cutoff,
     )
-    affected_course_ids = list(
-        stale_qs.values_list("course_id", flat=True).distinct()
-    )
-    cancelled_count = stale_qs.update(status=Enrollment.Status.CANCELLED)
+    affected_course_ids = list(stale_qs.values_list("course_id", flat=True).distinct())
+    expired_count = stale_qs.update(status=Enrollment.Status.CANCELLED)
 
     for course_id in affected_course_ids:
         recalculate_course_enrollment_stats.delay(course_id)
 
+    logger.info(
+        _("Expired %(expired_count)s stale pending enrollments older than %(days)s days"),
+        {
+            "expired_count": expired_count,
+            "days": days,
+        },
+    )
     return {
-        "cancelled_count": cancelled_count,
-        "cutoff_hours": hours,
-        "affected_courses": len(affected_course_ids),
+        "expired_count": expired_count,
+        "days": days,
+        "courses_updated": affected_course_ids,
     }
