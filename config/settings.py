@@ -42,7 +42,8 @@ INSTALLED_APPS = [
     "apps.courses",
     "apps.enrollments",
     "apps.assignments",
-    "apps.notifications"
+    "apps.notifications",
+    "rest_framework",
 ]
 
 MIDDLEWARE = [
@@ -132,3 +133,14 @@ MAILERS = {
     },
 }
 AUTH_USER_MODEL = "accounts.User"
+
+import os
+
+REDIS_URL = os.getenv("REDIS_URL", "redis://127.0.0.1:6379")
+
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": f"{REDIS_URL}/0",
+    }
+}
