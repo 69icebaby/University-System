@@ -1,5 +1,6 @@
-from django.db import models
 from django.conf import settings
+from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 
 class Group(models.Model):
@@ -12,10 +13,10 @@ class Group(models.Model):
 
 class Enrollment(models.Model):
     class Status(models.TextChoices):
-        PENDING = 'pending', 'Pending'
-        APPROVED = 'approved', 'Approved'
-        REJECTED = 'rejected', 'Rejected'
-        CANCELLED = 'cancelled', 'Cancelled'
+        PENDING = 'pending', _('Pending')
+        APPROVED = 'approved', _('Approved')
+        REJECTED = 'rejected', _('Rejected')
+        CANCELLED = 'cancelled', _('Cancelled')
 
     # Ссылаемся на стандартного пользователя (или StudentProfile, в зависимости от вашей архитектуры accounts)
     student = models.ForeignKey(
@@ -48,12 +49,12 @@ class Enrollment(models.Model):
 
 class Schedule(models.Model):
     class DayOfWeek(models.IntegerChoices):
-        MONDAY = 1, 'Monday'
-        TUESDAY = 2, 'Tuesday'
-        WEDNESDAY = 3, 'Wednesday'
-        THURSDAY = 4, 'Thursday'
-        FRIDAY = 5, 'Friday'
-        SATURDAY = 6, 'Saturday'
+        MONDAY = 1, _('Monday')
+        TUESDAY = 2, _('Tuesday')
+        WEDNESDAY = 3, _('Wednesday')
+        THURSDAY = 4, _('Thursday')
+        FRIDAY = 5, _('Friday')
+        SATURDAY = 6, _('Saturday')
 
     # Связь расписания с курсом
     course = models.ForeignKey(

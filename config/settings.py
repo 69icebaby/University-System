@@ -19,17 +19,16 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-
     'rest_framework',
-
-    "apps.accounts",
-    "apps.courses",
-    "apps.enrollments",
-    "apps.assignments",
-    "apps.notifications",
-    "rest_framework",
-    "drf_spectacular",
+    'drf_spectacular',
+    'apps.accounts',
+    'apps.courses',
+    'apps.enrollments',
+    'apps.assignments',
+    'apps.notifications',
 ]
+
+AUTH_USER_MODEL = 'accounts.User'
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -75,17 +74,6 @@ DATABASES = {
 }
 
 
-# Cache & Redis
-REDIS_URL = os.getenv('REDIS_URL', 'redis://127.0.0.1:6379/0')
-
-CACHES = {
-    'default': {
-        'BACKEND': 'django.core.cache.backends.redis.RedisCache',
-        'LOCATION': REDIS_URL,
-    }
-}
-
-
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
 
@@ -111,11 +99,14 @@ AUTH_PASSWORD_VALIDATORS = [
 LANGUAGE_CODE = 'en'
 
 LANGUAGES = [
-    ("en", "English"),
-    ("ru", "Russian"),
-    ("kk", "Kazakh"),
+    ('en', 'English'),
+    ('ru', 'Russian'),
+    ('kk', 'Kazakh'),
 ]
-LOCALE_PATHS = [BASE_DIR / "locale"]
+
+LOCALE_PATHS = [
+    BASE_DIR / 'locale',
+]
 
 TIME_ZONE = 'UTC'
 
@@ -123,57 +114,6 @@ USE_I18N = True
 
 USE_TZ = True
 
-
-# Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/6.1/howto/static-files/
-
 STATIC_URL = 'static/'
 
-
-# Email
-# https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
-
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
-AUTH_USER_MODEL = "accounts.User"
-
-import os
-
-REDIS_URL = os.getenv("REDIS_URL", "redis://127.0.0.1:6379")
-
-CACHES = {
-    "default": {
-        "BACKEND": "django.core.cache.backends.redis.RedisCache",
-        "LOCATION": f"{REDIS_URL}/0",
-    }
-}
-
-CELERY_BROKER_URL = f"{REDIS_URL}/1"
-CELERY_RESULT_BACKEND = f"{REDIS_URL}/2"
-
-CELERY_ACCEPT_CONTENT = ["json"]
-CELERY_TASK_SERIALIZER = "json"
-CELERY_RESULT_SERIALIZER = "json"
-
-CELERY_TIMEZONE = "Asia/Almaty"
-
-CELERY_BEAT_SCHEDULE = {
-    "deactivate-expired-courses": {
-        "task": "apps.courses.tasks.deactivate_expired_courses",
-        "schedule": crontab(hour=0, minute=0),
-    },
-}
-
-REST_FRAMEWORK = {
-    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
-}
-
-SPECTACULAR_SETTINGS = {
-    "TITLE": "University Management System API",
-    "DESCRIPTION": "APIfor the University management , courses and learning materials.",
-    "VERSION": "1.0.0",
-    "SERVE_INCLUDE_SCHEMA": False,
-}
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
