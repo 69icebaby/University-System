@@ -12,12 +12,14 @@ class CustomUserAdmin(UserAdmin):
         "first_name",
         "last_name",
         "role",
+        "preferred_language",
         "is_active",
         "is_staff",
     )
 
     list_filter = (
         "role",
+        "preferred_language",
         "is_active",
         "is_staff",
     )
@@ -33,7 +35,7 @@ class CustomUserAdmin(UserAdmin):
         (
             "University information",
             {
-                "fields": ("role",),
+                "fields": ("role", "preferred_language"),
             },
         ),
     )
@@ -42,7 +44,7 @@ class CustomUserAdmin(UserAdmin):
         (
             "University information",
             {
-                "fields": ("role",),
+                "fields": ("role", "preferred_language"),
             },
         ),
     )

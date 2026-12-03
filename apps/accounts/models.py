@@ -8,6 +8,13 @@ class User(AbstractUser):
         TEACHER = "teacher", "Teacher"
         ADMIN = "admin", "Admin"
 
+    class Language(models.TextChoices):
+        EN = "en", "English"
+        RU = "ru", "Russian"
+        KK = "kk", "Kazakh"
+
+    preferred_language = models.CharField(max_length=2, choices=Language.choices, default=Language.EN)
+
     role = models.CharField(
         max_length=20,
         choices=Role.choices,
