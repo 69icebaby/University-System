@@ -1,11 +1,17 @@
 
 from django.conf import settings
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 
 class CourseCategory(models.Model):
     name = models.CharField(max_length=100)
+    name_ru = models.CharField(max_length=100, blank=True)
+    name_kk = models.CharField(max_length=100, blank=True)
+
     description = models.TextField(blank=True)
+    description_ru = models.TextField(blank=True)
+    description_kk = models.TextField(blank=True)
 
     class Meta:
         db_table = "courses_coursecategory"
@@ -18,9 +24,9 @@ class CourseCategory(models.Model):
 class Course(models.Model):
 
     class Status(models.TextChoices):
-        ACTIVE = "ACTIVE", "Active"
-        INACTIVE = "INACTIVE", "Inactive"
-        DRAFT = "DRAFT", "Draft"
+        ACTIVE = "ACTIVE", _("Active")
+        INACTIVE = "INACTIVE", _("Inactive")
+        DRAFT = "DRAFT", _("Draft")
 
     teacher = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -39,8 +45,15 @@ class Course(models.Model):
     )
 
     code = models.CharField(max_length=30, unique=True)
+
     title = models.CharField(max_length=200)
+    title_ru = models.CharField(max_length=200, blank=True)
+    title_kk = models.CharField(max_length=200, blank=True)
+
     description = models.TextField(blank=True)
+    description_ru = models.TextField(blank=True)
+    description_kk = models.TextField(blank=True)
+
     credits = models.PositiveIntegerField()
     semester = models.CharField(max_length=30, blank=True)
 
@@ -50,6 +63,7 @@ class Course(models.Model):
         default=Status.ACTIVE,
     )
 
+    end_date = models.DateField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -69,7 +83,13 @@ class CourseMaterial(models.Model):
     )
 
     title = models.CharField(max_length=200)
+    title_ru = models.CharField(max_length=200, blank=True)
+    title_kk = models.CharField(max_length=200, blank=True)
+
     description = models.TextField(blank=True)
+    description_ru = models.TextField(blank=True)
+    description_kk = models.TextField(blank=True)
+    
     file = models.CharField(max_length=500, blank=True)
     material_type = models.CharField(max_length=50, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
