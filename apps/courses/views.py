@@ -4,12 +4,18 @@ from django.utils import timezone
 from django.core.cache import cache
 from .cache import get_list_cache_key
 from config.decorators import rate_limit
+from django.db import transaction
 
 from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
 from .models import CourseCategory, Course, CourseMaterial
+
+from .tasks import (
+    notify_teacher_course_created,
+    notify_students_new_material,
+)
 
 from .serializers import (
     CourseCategorySerializer,
@@ -81,7 +87,16 @@ class CourseViewSet(CachedListMixin, viewsets.ModelViewSet):
         return queryset.filter(status=Course.Status.ACTIVE)
 
     def perform_create(self, serializer):
-        serializer.save(teacher=self.request.user)
+
+        course = serializer.save(
+            teacher=self.request.user
+        )
+
+        transaction.on_commit(
+            lambda: notify_teacher_course_created.delay(
+                course.id
+            )
+        )
 
     @rate_limit(scope="user", limit=5, period=60)
     def create(self, request, *args, **kwargs):
@@ -188,3 +203,14 @@ class CourseMaterialViewSet(CachedListMixin, viewsets.ModelViewSet):
     @rate_limit(scope="user", limit=10, period=60)
     def create(self, request, *args, **kwargs):
         return super().create(request, *args, **kwargs)
+
+
+    def perform_create(self, serializer):
+
+        material = serializer.save()
+
+        transaction.on_commit(
+            lambda: notify_students_new_material.delay(
+                material.id
+            )
+        )
