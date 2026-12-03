@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     "apps.assignments",
     "apps.notifications",
     "rest_framework",
+    "drf_spectacular",
 ]
 
 MIDDLEWARE = [
@@ -168,4 +169,15 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.courses.tasks.deactivate_expired_courses",
         "schedule": crontab(hour=0, minute=0),
     },
+}
+
+REST_FRAMEWORK = {
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "University Management System API",
+    "DESCRIPTION": "APIfor the University management , courses and learning materials.",
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
 }
