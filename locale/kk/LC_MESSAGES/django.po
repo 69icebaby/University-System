@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 09:55+0000\n"
+"POT-Creation-Date: 2026-12-03 20:58+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,64 +17,96 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n!=1);\n"
-#: apps/courses/models.py:27
-msgid "Active"
-msgstr "Белсенді"
 
-#: apps/courses/models.py:28
-msgid "Inactive"
-msgstr "Белсенді емес"
-
-#: apps/courses/models.py:29
+#: .\apps\assignments\models.py:33 .\apps\courses\models.py:28
 msgid "Draft"
 msgstr "Жоба"
 
-#: apps/courses/serializers.py:61
+#: .\apps\assignments\models.py:34
+msgid "Submitted"
+msgstr "Жіберілді"
+
+#: .\apps\assignments\models.py:35
+msgid "Late"
+msgstr "Мерзімінен кеш"
+
+#: .\apps\assignments\tasks.py:54
+#, python-brace-format
+msgid "The assignment '{title}' is due on {due_date}."
+msgstr "«{title}» тапсырмасын тапсыру мерзімі: {due_date}."
+
+#: .\apps\assignments\tasks.py:89
+#, python-brace-format
+msgid ""
+"Your submission for '{title}' has been graded. Score: {score}/{maximum}."
+msgstr "«{title}» тапсырмасы бойынша жұмысыңыз бағаланды. Ұпай: {score}/{maximum}."
+
+#: .\apps\courses\models.py:26
+msgid "Active"
+msgstr "Белсенді"
+
+#: .\apps\courses\models.py:27
+msgid "Inactive"
+msgstr "Белсенді емес"
+
+#: .\apps\courses\serializers.py:61
 msgid "Credits must be greater than zero."
 msgstr "Кредиттер саны нөлден үлкен болуы керек."
 
-#: apps/courses/serializers.py:88
+#: .\apps\courses\serializers.py:88
 msgid "You cannot manage materials of this course."
 msgstr "Сіз бұл курстың материалдарын басқара алмайсыз."
 
-#: apps/courses/views.py:35
-msgid "Courses app is working"
-msgstr "Курстар қосымшасы жұмыс істеп тұр"
-
-#: apps/courses/views.py:149
-msgid "Course has already ended."
-msgstr "Курс аяқталған."
-
-#: apps/courses/views.py:156
-msgid "Course activated successfully."
-msgstr "Курс сәтті белсендірілді."
-
-#: apps/courses/views.py:168
-msgid "Course deactivated successfully."
-msgstr "Курс сәтті белсенді емес күйге ауыстырылды."
-
-#: config/decorators.py:31
-msgid "Authentication required."
-msgstr "Авторизация қажет."
-
-#: config/decorators.py:70
-msgid "Too many requests."
-msgstr "Сұраныстар саны тым көп."
-
+#: .\apps\courses\tasks.py:44
+#, python-brace-format
 msgid "Course created: {code}"
 msgstr "Курс құрылды: {code}"
 
+#: .\apps\courses\tasks.py:47
+#, python-brace-format
 msgid "Your course '{title}' has been created."
 msgstr "Сіздің «{title}» курсыңыз сәтті құрылды."
 
+#: .\apps\courses\tasks.py:81
+#, python-brace-format
 msgid "New material #{id}"
 msgstr "Жаңа материал №{id}"
 
+#: .\apps\courses\tasks.py:85
+#, python-brace-format
 msgid "New material '{material}' is available in {course}."
 msgstr "«{material}» жаңа материалы {course} курсында қолжетімді."
 
+#: .\apps\courses\tasks.py:122
+#, python-brace-format
 msgid "Course ended: {code}"
 msgstr "Курс аяқталды: {code}"
 
+#: .\apps\courses\tasks.py:126
+#, python-brace-format
 msgid "The course '{title}' has ended and is now inactive."
 msgstr "«{title}» курсы аяқталып, белсенді емес күйге ауыстырылды."
+
+#: .\apps\courses\views.py:35
+msgid "Courses app is working"
+msgstr "Курстар қосымшасы жұмыс істеп тұр"
+
+#: .\apps\courses\views.py:149
+msgid "Course has already ended."
+msgstr "Курс аяқталған."
+
+#: .\apps\courses\views.py:156
+msgid "Course activated successfully."
+msgstr "Курс сәтті белсендірілді."
+
+#: .\apps\courses\views.py:168
+msgid "Course deactivated successfully."
+msgstr "Курс сәтті белсенді емес күйге ауыстырылды."
+
+#: .\settings\decorators.py:31
+msgid "Authentication required."
+msgstr "Авторизация қажет."
+
+#: .\settings\decorators.py:70
+msgid "Too many requests."
+msgstr "Сұраныстар саны тым көп."

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 09:55+0000\n"
+"POT-Creation-Date: 2026-12-03 20:58+0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,68 +16,99 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
-"n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || "
-"(n%100>=11 && n%100<=14)? 2 : 3);\n"
-#: apps/courses/models.py:27
-msgid "Active"
-msgstr "Активный"
+"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n"
+"%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n"
+"%100>=11 && n%100<=14)? 2 : 3);\n"
 
-#: apps/courses/models.py:28
-msgid "Inactive"
-msgstr "Неактивный"
-
-#: apps/courses/models.py:29
+#: .\apps\assignments\models.py:33 .\apps\courses\models.py:28
 msgid "Draft"
 msgstr "Черновик"
 
-#: apps/courses/serializers.py:61
+#: .\apps\assignments\models.py:34
+msgid "Submitted"
+msgstr "Отправлено"
+
+#: .\apps\assignments\models.py:35
+msgid "Late"
+msgstr "С опозданием"
+
+#: .\apps\assignments\tasks.py:54
+#, python-brace-format
+msgid "The assignment '{title}' is due on {due_date}."
+msgstr "Срок сдачи задания «{title}» — {due_date}."
+
+#: .\apps\assignments\tasks.py:89
+#, python-brace-format
+msgid ""
+"Your submission for '{title}' has been graded. Score: {score}/{maximum}."
+msgstr "Ваша работа по заданию «{title}» оценена. Балл: {score}/{maximum}."
+
+#: .\apps\courses\models.py:26
+msgid "Active"
+msgstr "Активный"
+
+#: .\apps\courses\models.py:27
+msgid "Inactive"
+msgstr "Неактивный"
+
+#: .\apps\courses\serializers.py:61
 msgid "Credits must be greater than zero."
 msgstr "Количество кредитов должно быть больше нуля."
 
-#: apps/courses/serializers.py:88
+#: .\apps\courses\serializers.py:88
 msgid "You cannot manage materials of this course."
 msgstr "Вы не можете управлять материалами этого курса."
 
-#: apps/courses/views.py:35
-msgid "Courses app is working"
-msgstr "Приложение курсов работает"
-
-#: apps/courses/views.py:149
-msgid "Course has already ended."
-msgstr "Курс уже завершён."
-
-#: apps/courses/views.py:156
-msgid "Course activated successfully."
-msgstr "Курс успешно активирован."
-
-#: apps/courses/views.py:168
-msgid "Course deactivated successfully."
-msgstr "Курс успешно деактивирован."
-
-#: config/decorators.py:31
-msgid "Authentication required."
-msgstr "Требуется авторизация."
-
-#: config/decorators.py:70
-msgid "Too many requests."
-msgstr "Слишком много запросов."
-
+#: .\apps\courses\tasks.py:44
+#, python-brace-format
 msgid "Course created: {code}"
 msgstr "Курс создан: {code}"
 
+#: .\apps\courses\tasks.py:47
+#, python-brace-format
 msgid "Your course '{title}' has been created."
 msgstr "Ваш курс «{title}» успешно создан."
 
+#: .\apps\courses\tasks.py:81
+#, python-brace-format
 msgid "New material #{id}"
 msgstr "Новый материал №{id}"
 
+#: .\apps\courses\tasks.py:85
+#, python-brace-format
 msgid "New material '{material}' is available in {course}."
 msgstr "Новый материал «{material}» доступен в курсе {course}."
 
+#: .\apps\courses\tasks.py:122
+#, python-brace-format
 msgid "Course ended: {code}"
 msgstr "Курс завершён: {code}"
 
+#: .\apps\courses\tasks.py:126
+#, python-brace-format
 msgid "The course '{title}' has ended and is now inactive."
 msgstr "Курс «{title}» завершён и теперь неактивен."
 
+#: .\apps\courses\views.py:35
+msgid "Courses app is working"
+msgstr "Приложение курсов работает"
+
+#: .\apps\courses\views.py:149
+msgid "Course has already ended."
+msgstr "Курс уже завершён."
+
+#: .\apps\courses\views.py:156
+msgid "Course activated successfully."
+msgstr "Курс успешно активирован."
+
+#: .\apps\courses\views.py:168
+msgid "Course deactivated successfully."
+msgstr "Курс успешно деактивирован."
+
+#: .\settings\decorators.py:31
+msgid "Authentication required."
+msgstr "Требуется авторизация."
+
+#: .\settings\decorators.py:70
+msgid "Too many requests."
+msgstr "Слишком много запросов."
