@@ -1,16 +1,33 @@
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
+from apps.accounts.models import User
+from apps.courses.models import Course
+
 from .models import Enrollment, Group, Schedule
 
 
-class GroupSerializer(serializers.ModelSerializer):
+class GroupWriteSerializer(serializers.ModelSerializer):
     class Meta:
         model = Group
         fields = ["id", "name", "specialty"]
 
 
-class ScheduleSerializer(serializers.ModelSerializer):
+class GroupReadSerializer(GroupWriteSerializer):
+    pass
+
+
+class GroupSerializer(GroupWriteSerializer):
+    pass
+
+
+class CourseSummarySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Course
+        fields = ("id", "code", "title")
+
+
+class ScheduleWriteSerializer(serializers.ModelSerializer):
     class Meta:
         model = Schedule
         fields = ["id", "course", "day_of_week", "start_time", "end_time", "classroom"]
@@ -25,7 +42,21 @@ class ScheduleSerializer(serializers.ModelSerializer):
         return attrs
 
 
-class EnrollmentSerializer(serializers.ModelSerializer):
+class ScheduleReadSerializer(ScheduleWriteSerializer):
+    course = CourseSummarySerializer(read_only=True)
+
+
+class ScheduleSerializer(ScheduleWriteSerializer):
+    pass
+
+
+class UserSummarySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ("id", "username", "first_name", "last_name")
+
+
+class EnrollmentWriteSerializer(serializers.ModelSerializer):
     student = serializers.PrimaryKeyRelatedField(read_only=True)
 
     class Meta:
@@ -69,3 +100,12 @@ class EnrollmentSerializer(serializers.ModelSerializer):
         if not (user and user.is_authenticated and (user.is_staff or user.is_superuser)):
             validated_data["status"] = Enrollment.Status.PENDING
         return super().create(validated_data)
+
+
+class EnrollmentReadSerializer(EnrollmentWriteSerializer):
+    student = UserSummarySerializer(read_only=True)
+    course = CourseSummarySerializer(read_only=True)
+
+
+class EnrollmentSerializer(EnrollmentWriteSerializer):
+    pass

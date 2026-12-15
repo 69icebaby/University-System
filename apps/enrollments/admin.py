@@ -14,6 +14,7 @@ class EnrollmentAdmin(admin.ModelAdmin):
     list_filter = ('status', 'enrolled_at')
     search_fields = ('student__username', 'course__title')
     list_editable = ('status',)
+    list_select_related = ('student', 'course')
 
 
 @admin.register(Schedule)
@@ -21,3 +22,4 @@ class ScheduleAdmin(admin.ModelAdmin):
     list_display = ('course', 'day_of_week', 'start_time', 'end_time', 'classroom')
     list_filter = ('day_of_week',)
     search_fields = ('course__title', 'classroom')
+    list_select_related = ('course',)

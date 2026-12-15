@@ -2,6 +2,8 @@ from rest_framework import serializers
 from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
 
+from apps.accounts.models import User
+
 from .models import CourseCategory, Course, CourseMaterial
 
 
@@ -31,7 +33,7 @@ class TranslationMixin:
         return data
 
 
-class CourseCategorySerializer(
+class CourseCategoryWriteSerializer(
     TranslationMixin,
     serializers.ModelSerializer,
 ):
@@ -43,16 +45,32 @@ class CourseCategorySerializer(
         fields = "__all__"
 
 
-class CourseSerializer(
+class CourseCategoryReadSerializer(CourseCategoryWriteSerializer):
+    pass
+
+
+class CourseCategorySerializer(CourseCategoryWriteSerializer):
+    pass
+
+
+class UserSummarySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ("id", "username", "first_name", "last_name")
+
+
+class CourseCategorySummarySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CourseCategory
+        fields = ("id", "name")
+
+
+class CourseWriteSerializer(
     TranslationMixin,
     serializers.ModelSerializer,
 ):
 
     translation_fields = ("title", "description")
-
-    status_display = serializers.CharField(
-        source="get_status_display", read_only=True
-    )
 
     class Meta:
         model = Course
@@ -68,7 +86,19 @@ class CourseSerializer(
         return value
 
 
-class CourseMaterialSerializer(
+class CourseReadSerializer(CourseWriteSerializer):
+    status_display = serializers.CharField(
+        source="get_status_display", read_only=True
+    )
+    teacher = UserSummarySerializer(read_only=True)
+    category = CourseCategorySummarySerializer(read_only=True)
+
+
+class CourseSerializer(CourseWriteSerializer):
+    pass
+
+
+class CourseMaterialWriteSerializer(
     TranslationMixin,
     serializers.ModelSerializer,
 ):
@@ -93,3 +123,13 @@ class CourseMaterialSerializer(
             )
 
         return course
+
+
+class CourseMaterialReadSerializer(CourseMaterialWriteSerializer):
+    course = CourseReadSerializer(read_only=True)
+
+
+class CourseMaterialSerializer(CourseMaterialWriteSerializer):
+    pass
+
+

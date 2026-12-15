@@ -83,6 +83,7 @@ class StudentProfileAdmin(admin.ModelAdmin):
         "faculty",
         "year_of_study",
     )
+    list_select_related = ("user",)
 
 
 @admin.register(TeacherProfile)
@@ -104,3 +105,4 @@ class TeacherProfileAdmin(admin.ModelAdmin):
         "department",
         "position",
     )
+    list_select_related = ("user",)

@@ -11,6 +11,8 @@ from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
+from settings.api import ReadWriteSerializerMixin
+
 from .models import CourseCategory, Course, CourseMaterial
 
 from .tasks import (
@@ -19,9 +21,12 @@ from .tasks import (
 )
 
 from .serializers import (
-    CourseCategorySerializer,
-    CourseSerializer,
-    CourseMaterialSerializer,
+    CourseCategoryReadSerializer,
+    CourseCategoryWriteSerializer,
+    CourseReadSerializer,
+    CourseWriteSerializer,
+    CourseMaterialReadSerializer,
+    CourseMaterialWriteSerializer,
 )
 
 from .permissions import (
@@ -52,10 +57,17 @@ class CachedListMixin:
         return response
 
     
-class CourseCategoryViewSet(CachedListMixin, viewsets.ModelViewSet):
+class CourseCategoryViewSet(
+    ReadWriteSerializerMixin,
+    CachedListMixin,
+    viewsets.ModelViewSet,
+):
 
     queryset = CourseCategory.objects.all()
-    serializer_class = CourseCategorySerializer
+    serializer_class = CourseCategoryWriteSerializer
+    read_serializer_class = CourseCategoryReadSerializer
+    write_serializer_class = CourseCategoryWriteSerializer
+    filterset_fields = ("name",)
     permission_classes = [CourseCategoryPermission]
 
     @rate_limit(scope="user", limit=10, period=60)
@@ -63,8 +75,15 @@ class CourseCategoryViewSet(CachedListMixin, viewsets.ModelViewSet):
         return super().create(request, *args, **kwargs)
 
 
-class CourseViewSet(CachedListMixin, viewsets.ModelViewSet):
-    serializer_class = CourseSerializer
+class CourseViewSet(
+    ReadWriteSerializerMixin,
+    CachedListMixin,
+    viewsets.ModelViewSet,
+):
+    serializer_class = CourseWriteSerializer
+    read_serializer_class = CourseReadSerializer
+    write_serializer_class = CourseWriteSerializer
+    filterset_fields = ("status", "category", "teacher", "semester", "code")
     permission_classes = [CoursePermission]
 
     def get_queryset(self):
@@ -172,15 +191,22 @@ class CourseViewSet(CachedListMixin, viewsets.ModelViewSet):
     @action(detail=True, methods=["get"])
     def materials(self, request, pk=None):
         course = self.get_object()
-        serializer = CourseMaterialSerializer(
+        serializer = CourseMaterialReadSerializer(
             course.materials.all(), 
             many=True, 
             context=self.get_serializer_context(),
         )
         return Response(serializer.data)
 
-class CourseMaterialViewSet(CachedListMixin, viewsets.ModelViewSet):
-    serializer_class = CourseMaterialSerializer
+class CourseMaterialViewSet(
+    ReadWriteSerializerMixin,
+    CachedListMixin,
+    viewsets.ModelViewSet,
+):
+    serializer_class = CourseMaterialWriteSerializer
+    read_serializer_class = CourseMaterialReadSerializer
+    write_serializer_class = CourseMaterialWriteSerializer
+    filterset_fields = ("course", "material_type")
     permission_classes = [CourseMaterialPermission]
 
     def get_queryset(self):

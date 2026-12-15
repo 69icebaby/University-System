@@ -94,6 +94,39 @@ class CoursesAPITest(TestCase):
         response = self.client.get("/api/courses/")
 
         self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["count"], 1)
+        self.assertEqual(
+            response.data["results"][0]["teacher"]["id"],
+            self.teacher.id,
+        )
+
+    def test_course_list_filters_and_paginates(self):
+        Course.objects.create(
+            teacher=self.teacher,
+            category=self.category,
+            code="CS102",
+            title="Web Development",
+            credits=4,
+            status=Course.Status.ACTIVE,
+        )
+        Course.objects.create(
+            teacher=self.teacher,
+            category=self.category,
+            code="CS103",
+            title="Draft Course",
+            credits=3,
+            status=Course.Status.DRAFT,
+        )
+        self.client.force_authenticate(user=self.admin)
+
+        response = self.client.get(
+            "/api/courses/",
+            {"status": Course.Status.ACTIVE, "page_size": 1},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["count"], 2)
+        self.assertEqual(len(response.data["results"]), 1)
 
     def test_course_detail(self):
         self.client.force_authenticate(user=self.student)
@@ -121,6 +154,7 @@ class CoursesAPITest(TestCase):
             )
 
         self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.data["teacher"], self.teacher.id)
 
         self.assertTrue(
             Course.objects.filter(code="CS102").exists()
