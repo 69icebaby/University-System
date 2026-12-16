@@ -377,6 +377,79 @@ class CoursesAPITest(TestCase):
                         expected_title,
                     )
 
+    def test_cannot_activate_expired_course(self) -> None:
+        self.course.end_date = (
+            timezone.localdate() - timedelta(days=1)
+        )
+        self.course.status = Course.Status.INACTIVE
+        self.course.save()
+
+        self.client.force_authenticate(user=self.teacher)
+
+        response = self.client.patch(
+            f"/api/courses/{self.course.id}/",
+            {"status": Course.Status.ACTIVE},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+        self.course.refresh_from_db()
+        self.assertEqual(
+            self.course.status,
+            Course.Status.INACTIVE,
+        )
+
+    def test_course_annotated_fields(self) -> None:
+        Enrollment.objects.create(
+            student=self.student,
+            course=self.course,
+            status=Enrollment.Status.APPROVED,
+        )
+
+        CourseMaterial.objects.create(
+            course=self.course,
+            title="Lecture 1",
+        )
+
+        CourseMaterial.objects.create(
+            course=self.course,
+            title="Lecture 2",
+        )
+
+        self.client.force_authenticate(user=self.teacher)
+
+        response = self.client.get(
+            f"/api/courses/{self.course.id}/"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["students_count"], 1)
+        self.assertEqual(response.data["materials_count"], 2)
+
+    def test_cache_invalidation_after_enrollment(self) -> None:
+        self.client.force_authenticate(user=self.teacher)
+
+        url = "/api/courses/"
+
+        self.client.get(url)
+        response = self.client.get(url)
+
+        self.assertEqual(response["X-Cache"], "HIT")
+
+        with self.captureOnCommitCallbacks(execute=True):
+            Enrollment.objects.create(
+                student=self.student,
+                course=self.course,
+                status=Enrollment.Status.APPROVED,
+            )
+
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["X-Cache"], "MISS")
+        self.assertEqual(response.data[0]["students_count"], 1)
+
 
 @override_settings(
     CACHES={

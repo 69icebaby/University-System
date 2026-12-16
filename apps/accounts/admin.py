@@ -1,7 +1,10 @@
+import csv
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
-
+from django.db.models import QuerySet
+from django.http import HttpResponse, HttpRequest
 from .models import StudentProfile, TeacherProfile, User
+from unfold.admin import ModelAdmin
 
 
 @admin.register(User)
@@ -64,7 +67,7 @@ class CustomUserAdmin(UserAdmin):
 
 
 @admin.register(StudentProfile)
-class StudentProfileAdmin(admin.ModelAdmin):
+class StudentProfileAdmin(ModelAdmin):
     list_display = (
         "student_id",
         "user",
@@ -83,6 +86,49 @@ class StudentProfileAdmin(admin.ModelAdmin):
         "faculty",
         "year_of_study",
     )
+    list_select_related = ("user",)
+    actions = ("export_students_csv",)
+    @admin.action(
+        description="Export selected students to CSV",
+        permissions=["view"],
+    )
+    def export_students_csv(
+        self,
+        request:HttpRequest,
+        queryset:QuerySet[StudentProfile],
+    ) -> HttpResponse:
+        response = HttpResponse(
+            content_type="text/csv; charset=utf-8",
+
+        )
+        response["Content-Disposition"] = (
+            'attachment; filename="students.csv"'
+        )
+        response.write("\ufeff")
+
+        writer = csv.writer(response)
+
+        writer.writerow([
+            "Student ID",
+            "Username",
+            "First name",
+            "Last name",
+            "Email",
+            "Faculty",
+            "Year of study",
+        ])
+
+        for student in queryset.select_related("user"):
+            writer.writerow([
+                student.student_id,
+                student.user.username,
+                student.user.first_name,
+                student.user.last_name,
+                student.user.email,
+                student.faculty,
+                student.year_of_study,
+            ])
+        return response
 
 
 @admin.register(TeacherProfile)
