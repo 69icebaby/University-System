@@ -18,13 +18,11 @@ class Enrollment(models.Model):
         REJECTED = 'rejected', _('Rejected')
         CANCELLED = 'cancelled', _('Cancelled')
 
-    # Ссылаемся на стандартного пользователя (или StudentProfile, в зависимости от вашей архитектуры accounts)
     student = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name='enrollments'
     )
-    # Связь с моделью Course из приложения courses
     course = models.ForeignKey(
         'courses.Course',
         on_delete=models.CASCADE,
@@ -38,7 +36,6 @@ class Enrollment(models.Model):
     enrolled_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        # Уникальный индекс для пары студент-курс из схемы DBML
         constraints = [
             models.UniqueConstraint(fields=['student', 'course'], name='unique_student_course_enrollment')
         ]
@@ -56,7 +53,6 @@ class Schedule(models.Model):
         FRIDAY = 5, _('Friday')
         SATURDAY = 6, _('Saturday')
 
-    # Связь расписания с курсом
     course = models.ForeignKey(
         'courses.Course',
         on_delete=models.CASCADE,

@@ -50,6 +50,10 @@ class CourseSerializer(
 
     translation_fields = ("title", "description")
 
+    status_display = serializers.CharField(
+        source="get_status_display", read_only=True
+    )
+
     class Meta:
         model = Course
         fields = "__all__"

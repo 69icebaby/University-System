@@ -63,7 +63,7 @@ def notify_students_new_material(material_id):
         return 0
 
     enrollments = Enrollment.objects.filter(
-        course_name=material.course.title,
+        course_id=material.course_id,
         status=Enrollment.Status.APPROVED,
     ).select_related("student")
 
@@ -76,7 +76,7 @@ def notify_students_new_material(material_id):
 
         with override(language):
 
-            _, created = Notification.objects.get_or_create(
+            notification , created = Notification.objects.get_or_create(
                 recipient=student,
                 title=_("New material #{id}").format(
                     id=material.id

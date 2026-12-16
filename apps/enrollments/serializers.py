@@ -38,7 +38,6 @@ class EnrollmentSerializer(serializers.ModelSerializer):
         user = getattr(request, "user", None)
         is_staff_user = bool(user and user.is_authenticated and (user.is_staff or user.is_superuser))
 
-        # Обычный пользователь не может менять статус заявки вручную
         if not is_staff_user and "status" in attrs:
             if self.instance is None:
                 attrs["status"] = Enrollment.Status.PENDING
@@ -47,7 +46,6 @@ class EnrollmentSerializer(serializers.ModelSerializer):
                     {"status": _("Only staff can change enrollment status.")}
                 )
 
-        # Проверка на повторную запись студента на тот же курс
         course = attrs.get("course", getattr(self.instance, "course", None))
         student = self.instance.student if self.instance else user
         if student and student.is_authenticated and course:

@@ -1,4 +1,4 @@
-from datetime import time
+﻿from datetime import time
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
@@ -27,12 +27,16 @@ class EnrollmentsModuleTests(APITestCase):
         self.teacher = self._create_user("teacher1", is_staff=True)
 
         self.course = Course.objects.create(
+            teacher=self.teacher,
             code="CS101",
             title="Introduction to Django",
+            credits=5,
         )
         self.second_course = Course.objects.create(
+            teacher=self.teacher,
             code="CS102",
             title="Celery & Redis",
+            credits=4,
         )
 
         self.group = Group.objects.create(

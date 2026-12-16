@@ -1,6 +1,6 @@
-
 from django.core.validators import MinValueValidator
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 
 class Assignment(models.Model):
@@ -30,9 +30,9 @@ class Assignment(models.Model):
 
 class Submission(models.Model):
     class Status(models.TextChoices):
-        DRAFT = "DRAFT", "Draft"
-        SUBMITTED = "SUBMITTED", "Submitted"
-        LATE = "LATE", "Late"
+        DRAFT = "DRAFT", _("Draft")
+        SUBMITTED = "SUBMITTED", _("Submitted")
+        LATE = "LATE", _("Late")
 
     assignment = models.ForeignKey(
         Assignment,

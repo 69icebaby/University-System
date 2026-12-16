@@ -3,7 +3,7 @@ from django.http import JsonResponse
 from django.utils import timezone
 from django.core.cache import cache
 from .cache import get_list_cache_key
-from config.decorators import rate_limit
+from settings.decorators import rate_limit
 from django.db import transaction
 from django.utils.translation import gettext as _
 
@@ -117,13 +117,13 @@ class CourseViewSet(CachedListMixin, viewsets.ModelViewSet):
         elif user.role == "student":
             from apps.enrollments.models import Enrollment
 
-            names = Enrollment.objects.filter(
+            course_ids = Enrollment.objects.filter(
                 student=user,
                 status=Enrollment.Status.APPROVED,
-            ).values_list("course_name", flat=True)
+            ).values_list("course_id", flat=True)
 
             courses = self.get_queryset().filter(
-                title__in=names
+                id__in=course_ids
             )
 
         else:
