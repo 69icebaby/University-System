@@ -1,4 +1,6 @@
 from django.contrib import admin
+from django.utils.translation import gettext_lazy as _
+
 from .models import Group, Enrollment, Schedule
 
 
@@ -25,13 +27,13 @@ class EnrollmentAdmin(admin.ModelAdmin):
     ordering = ('-enrolled_at', '-id')
     fieldsets = (
         (
-            '???????? ? ????',
+            _('Enrollment details'),
             {
                 'fields': ('student', 'course'),
             },
         ),
         (
-            '?????? ? ????',
+            _('Status and dates'),
             {
                 'fields': ('status', 'enrolled_at'),
             },
