@@ -4,12 +4,13 @@ from django.db.models import QuerySet
 from django.contrib import admin
 from django.http import HttpResponse, HttpRequest
 from django.utils.translation import gettext_lazy as _
+from unfold.admin import ModelAdmin
 
 from .models import Course, CourseCategory, CourseMaterial
 
 
 @admin.register(CourseCategory)
-class CourseCategoryAdmin(admin.ModelAdmin):
+class CourseCategoryAdmin(ModelAdmin):
     list_display = ("id", "name", "name_ru", "name_kk")
     search_fields = ("name", "name_ru", "name_kk")
     ordering = ("name",)
@@ -29,7 +30,7 @@ class CourseCategoryAdmin(admin.ModelAdmin):
 
 
 @admin.register(Course)
-class CourseAdmin(admin.ModelAdmin):
+class CourseAdmin(ModelAdmin):
     list_display = (
         "id",
         "code",
@@ -148,7 +149,7 @@ class CourseAdmin(admin.ModelAdmin):
 
 
 @admin.register(CourseMaterial)
-class CourseMaterialAdmin(admin.ModelAdmin):
+class CourseMaterialAdmin(ModelAdmin):
     list_display = (
         "id",
         "title",
