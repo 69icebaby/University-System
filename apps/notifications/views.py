@@ -30,6 +30,7 @@ def _enqueue_task(task, record_id: int, record_type: str) -> None:
 
 
 class NotificationViewSet(viewsets.ModelViewSet):
+    queryset = Notification.objects.all()
     serializer_class = NotificationSerializer
     permission_classes = [NotificationPermission]
 
@@ -97,6 +98,7 @@ class NotificationViewSet(viewsets.ModelViewSet):
 
 
 class AnnouncementViewSet(viewsets.ModelViewSet):
+    queryset = Announcement.objects.all()
     serializer_class = AnnouncementSerializer
     permission_classes = [AnnouncementPermission]
 

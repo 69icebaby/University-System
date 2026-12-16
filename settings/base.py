@@ -148,6 +148,7 @@ CELERY_BEAT_SCHEDULE = {
 
 REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_PAGINATION_CLASS": "settings.pagination.StandardPagination",
 }
 
 SPECTACULAR_SETTINGS = {
