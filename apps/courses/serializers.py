@@ -1,6 +1,10 @@
 from rest_framework import serializers
 from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
+from typing import Any
+from django.utils import timezone
+
+from apps.accounts.models import User
 
 from .models import CourseCategory, Course, CourseMaterial
 
@@ -9,7 +13,10 @@ class TranslationMixin:
 
     translation_fields = ()
 
-    def to_representation(self, instance):
+    def to_representation(
+        self,
+        instance: Course | CourseCategory | CourseMaterial,
+    ) -> dict[str, Any]:
         data = super().to_representation(instance)
 
         language = (get_language() or "en").split("-")[0]
@@ -31,7 +38,7 @@ class TranslationMixin:
         return data
 
 
-class CourseCategorySerializer(
+class CourseCategoryWriteSerializer(
     TranslationMixin,
     serializers.ModelSerializer,
 ):
@@ -42,8 +49,30 @@ class CourseCategorySerializer(
         model = CourseCategory
         fields = "__all__"
 
+class CourseCategoryReadSerializer(
+    TranslationMixin,
+    serializers.ModelSerializer,
+):
+    translation_fields = ("name", "description")
 
-class CourseSerializer(
+    class Meta:
+        model = CourseCategory
+        fields = "__all__"
+        read_only_fields = ("id",)
+
+class UserSummarySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ("id", "username", "first_name", "last_name")
+
+
+class CourseCategorySummarySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CourseCategory
+        fields = ("id", "name")
+
+
+class CourseWriteSerializer(
     TranslationMixin,
     serializers.ModelSerializer,
 ):
@@ -54,12 +83,15 @@ class CourseSerializer(
         source="get_status_display", read_only=True
     )
 
+    students_count = serializers.IntegerField(read_only=True)
+    materials_count = serializers.IntegerField(read_only=True)
+
     class Meta:
         model = Course
         fields = "__all__"
         read_only_fields = ("teacher", "created_at")
 
-    def validate_credits(self, value):
+    def validate_credits(self, value: int) -> int:
         if value < 1:
             raise serializers.ValidationError(
                 _("Credits must be greater than zero.")
@@ -67,8 +99,50 @@ class CourseSerializer(
 
         return value
 
+    def validate(
+        self, attrs: dict[str, Any]
+    ) -> dict[str, Any]:
+        status = attrs.get(
+            "status",
+            getattr(self.instance, "status", Course.Status.ACTIVE),
+        )
 
-class CourseMaterialSerializer(
+        end_date = attrs.get(
+            "end_date",
+            getattr(self.instance, "end_date", None),
+        )
+
+        if (
+            status == Course.Status.ACTIVE
+            and end_date
+            and end_date < timezone.localdate()
+        ):
+            raise serializers.ValidationError({
+                "end_date": _("Course has already ended."),
+            })
+
+        return attrs
+
+
+class CourseReadSerializer(
+    TranslationMixin,
+    serializers.ModelSerializer,
+):
+    translation_fields = ("title", "description")
+
+    teacher = UserSummarySerializer(read_only=True)
+    category = CourseCategorySummarySerializer(read_only=True)
+    status_display = serializers.CharField(
+        source="get_status_display", read_only=True
+    )
+    students_count = serializers.IntegerField(read_only=True)
+    materials_count = serializers.IntegerField(read_only=True)
+
+    class Meta:
+        model = Course
+        fields = "__all__"
+
+class CourseMaterialWriteSerializer(
     TranslationMixin,
     serializers.ModelSerializer,
 ):
@@ -80,7 +154,7 @@ class CourseMaterialSerializer(
         fields = "__all__"
         read_only_fields = ("created_at",)
 
-    def validate_course(self, course):
+    def validate_course(self, course: Course) -> Course:
         user = self.context["request"].user
 
         if (
@@ -93,3 +167,15 @@ class CourseMaterialSerializer(
             )
 
         return course
+
+
+class CourseMaterialReadSerializer(
+    TranslationMixin,
+    serializers.ModelSerializer,
+):
+    translation_fields = ("title", "description")
+    course = CourseReadSerializer(read_only=True)
+
+    class Meta:
+        model = CourseMaterial
+        fields = "__all__"

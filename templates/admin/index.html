@@ -1,0 +1,146 @@
+{% extends "admin/base.html" %}
+{% load i18n %}
+
+{% block title %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block content %}
+<style>
+    .university-dashboard {
+        max-width: 1280px;
+        margin: 0 auto;
+    }
+
+    .university-dashboard__intro {
+        margin: 0 0 1.5rem;
+    }
+
+    .university-dashboard__eyebrow {
+        margin: 0 0 0.35rem;
+        color: #2563eb;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+    }
+
+    .university-dashboard__heading {
+        margin: 0;
+        color: #111827;
+        font-size: clamp(1.5rem, 3vw, 2rem);
+        font-weight: 700;
+    }
+
+    .university-dashboard__description {
+        margin: 0.5rem 0 0;
+        color: #6b7280;
+    }
+
+    .university-dashboard__grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1rem;
+    }
+
+    .university-dashboard__card {
+        display: block;
+        padding: 1.25rem;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.85rem;
+        background: #fff;
+        box-shadow: 0 1px 2px rgb(15 23 42 / 5%);
+        color: inherit;
+        text-decoration: none;
+        transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+    }
+
+    .university-dashboard__card:hover {
+        transform: translateY(-2px);
+        border-color: #93c5fd;
+        box-shadow: 0 8px 20px rgb(15 23 42 / 8%);
+    }
+
+    .university-dashboard__card:focus-visible {
+        outline: 3px solid #60a5fa;
+        outline-offset: 3px;
+    }
+
+    .university-dashboard__label {
+        display: block;
+        color: #4b5563;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .university-dashboard__number {
+        display: block;
+        margin-top: 0.6rem;
+        color: #111827;
+        font-size: 2rem;
+        font-weight: 750;
+        line-height: 1.1;
+    }
+
+    .university-dashboard__link-hint {
+        display: block;
+        margin-top: 0.8rem;
+        color: #2563eb;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        .university-dashboard__heading,
+        .university-dashboard__number {
+            color: #f9fafb;
+        }
+
+        .university-dashboard__description,
+        .university-dashboard__label {
+            color: #9ca3af;
+        }
+
+        .university-dashboard__card {
+            border-color: #374151;
+            background: #111827;
+        }
+    }
+</style>
+
+<section class="university-dashboard" aria-labelledby="university-dashboard-heading">
+    <header class="university-dashboard__intro">
+        <p class="university-dashboard__eyebrow">{% trans "University overview" %}</p>
+        <h1 class="university-dashboard__heading" id="university-dashboard-heading">
+            {{ site_header|default:_('University Management System') }}
+        </h1>
+        <p class="university-dashboard__description">
+            {% trans "A quick overview of the main records in the system." %}
+        </p>
+    </header>
+
+    <div class="university-dashboard__grid">
+        <a class="university-dashboard__card" href="{{ students_url }}">
+            <span class="university-dashboard__label">{% trans "Students" %}</span>
+            <span class="university-dashboard__number">{{ students_count }}</span>
+            <span class="university-dashboard__link-hint">{% trans "Open student list" %} &rarr;</span>
+        </a>
+
+        <a class="university-dashboard__card" href="{{ courses_url }}">
+            <span class="university-dashboard__label">{% trans "Courses" %}</span>
+            <span class="university-dashboard__number">{{ courses_count }}</span>
+            <span class="university-dashboard__link-hint">{% trans "Open course list" %} &rarr;</span>
+        </a>
+
+        <a class="university-dashboard__card" href="{{ enrollments_url }}">
+            <span class="university-dashboard__label">{% trans "Enrollments" %}</span>
+            <span class="university-dashboard__number">{{ enrollments_count }}</span>
+            <span class="university-dashboard__link-hint">{% trans "Open enrollment list" %} &rarr;</span>
+        </a>
+
+        <a class="university-dashboard__card" href="{{ assignments_url }}">
+            <span class="university-dashboard__label">{% trans "Assignments" %}</span>
+            <span class="university-dashboard__number">{{ assignments_count }}</span>
+            <span class="university-dashboard__link-hint">{% trans "Open assignment list" %} &rarr;</span>
+        </a>
+    </div>
+</section>
+{% endblock %}

@@ -13,18 +13,18 @@ app_name = "courses"
 
 router = DefaultRouter()
 router.register(
-    "categories", 
-    CourseCategoryViewSet, 
+    "categories",
+    CourseCategoryViewSet,
     basename="category"
 )
 router.register(
-    "courses", 
-    CourseViewSet, 
+    "courses",
+    CourseViewSet,
     basename="course"
 )
 router.register(
-    "materials", 
-    CourseMaterialViewSet, 
+    "materials",
+    CourseMaterialViewSet,
     basename="material"
 )
 

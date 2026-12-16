@@ -3,6 +3,8 @@ from rest_framework import viewsets
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.exceptions import PermissionDenied
 
+from settings.api import ReadWriteSerializerMixin
+
 from apps.enrollments.models import Enrollment
 from apps.assignments.models import (
     Assignment,
@@ -10,12 +12,16 @@ from apps.assignments.models import (
     SubmissionFile,
     Grade,
 )
-from apps.assignments.api.pagination import AssignmentPagination
+from settings.pagination import StandardPagination
 from apps.assignments.api.serializers import (
-    AssignmentSerializer,
-    SubmissionSerializer,
-    SubmissionFileSerializer,
-    GradeSerializer,
+    AssignmentReadSerializer,
+    AssignmentWriteSerializer,
+    GradeReadSerializer,
+    GradeWriteSerializer,
+    SubmissionFileReadSerializer,
+    SubmissionFileWriteSerializer,
+    SubmissionReadSerializer,
+    SubmissionWriteSerializer,
 )
 
 from apps.assignments.api.permissions import (
@@ -27,10 +33,13 @@ from apps.assignments.api.permissions import (
 from apps.assignments.tasks import notify_student_graded
 
 
-class AssignmentViewSet(viewsets.ModelViewSet):
+class AssignmentViewSet(ReadWriteSerializerMixin, viewsets.ModelViewSet):
     queryset = Assignment.objects.select_related("course").all()
-    serializer_class = AssignmentSerializer
-    pagination_class = AssignmentPagination
+    serializer_class = AssignmentWriteSerializer
+    read_serializer_class = AssignmentReadSerializer
+    write_serializer_class = AssignmentWriteSerializer
+    filterset_fields = ("course", "due_date", "max_score")
+    pagination_class = StandardPagination
     permission_classes = [IsAuthenticated, AssignmentPermission]
 
     def perform_create(self, serializer):
@@ -59,13 +68,16 @@ class AssignmentViewSet(viewsets.ModelViewSet):
         ).distinct()
 
 
-class SubmissionViewSet(viewsets.ModelViewSet):
+class SubmissionViewSet(ReadWriteSerializerMixin, viewsets.ModelViewSet):
     queryset = Submission.objects.select_related(
         "assignment__course",
         "student__user",
     ).all()
-    serializer_class = SubmissionSerializer
-    pagination_class = AssignmentPagination
+    serializer_class = SubmissionWriteSerializer
+    read_serializer_class = SubmissionReadSerializer
+    write_serializer_class = SubmissionWriteSerializer
+    filterset_fields = ("assignment", "student", "status")
+    pagination_class = StandardPagination
     permission_classes = [IsAuthenticated, IsSubmissionOwnerOrTeacher]
 
     def perform_create(self, serializer):
@@ -99,13 +111,16 @@ class SubmissionViewSet(viewsets.ModelViewSet):
         return self.queryset.filter(student__user=user)
 
 
-class SubmissionFileViewSet(viewsets.ModelViewSet):
+class SubmissionFileViewSet(ReadWriteSerializerMixin, viewsets.ModelViewSet):
     queryset = SubmissionFile.objects.select_related(
         "submission__student__user",
         "submission__assignment__course",
     ).all()
-    serializer_class = SubmissionFileSerializer
-    pagination_class = AssignmentPagination
+    serializer_class = SubmissionFileWriteSerializer
+    read_serializer_class = SubmissionFileReadSerializer
+    write_serializer_class = SubmissionFileWriteSerializer
+    filterset_fields = ("submission", "filename")
+    pagination_class = StandardPagination
     permission_classes = [IsAuthenticated, IsSubmissionOwnerOrTeacher]
 
     def perform_create(self, serializer):
@@ -134,14 +149,17 @@ class SubmissionFileViewSet(viewsets.ModelViewSet):
         return self.queryset.filter(submission__student__user=user)
 
 
-class GradeViewSet(viewsets.ModelViewSet):
+class GradeViewSet(ReadWriteSerializerMixin, viewsets.ModelViewSet):
     queryset = Grade.objects.select_related(
         "submission__assignment__course",
         "submission__student__user",
         "graded_by__user",
     ).all()
-    serializer_class = GradeSerializer
-    pagination_class = AssignmentPagination
+    serializer_class = GradeWriteSerializer
+    read_serializer_class = GradeReadSerializer
+    write_serializer_class = GradeWriteSerializer
+    filterset_fields = ("submission", "graded_by", "score")
+    pagination_class = StandardPagination
     permission_classes = [IsAuthenticated, GradePermission]
 
     def perform_create(self, serializer):

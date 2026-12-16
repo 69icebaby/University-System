@@ -9,10 +9,17 @@ from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
+from settings.api import ReadWriteSerializerMixin
+
 from .models import Announcement, Notification
 from .permissions import AnnouncementPermission, NotificationPermission
 from .rate_limit import rate_limit
-from .serializers import AnnouncementSerializer, NotificationSerializer
+from .serializers import (
+    AnnouncementReadSerializer,
+    AnnouncementWriteSerializer,
+    NotificationReadSerializer,
+    NotificationWriteSerializer,
+)
 from .tasks import deliver_notification, distribute_announcement
 
 logger = logging.getLogger(__name__)
@@ -29,8 +36,17 @@ def _enqueue_task(task, record_id: int, record_type: str) -> None:
         )
 
 
-class NotificationViewSet(viewsets.ModelViewSet):
-    serializer_class = NotificationSerializer
+class NotificationViewSet(ReadWriteSerializerMixin, viewsets.ModelViewSet):
+    serializer_class = NotificationWriteSerializer
+    read_serializer_class = NotificationReadSerializer
+    write_serializer_class = NotificationWriteSerializer
+    read_actions = {"mark_read", "retry_delivery"}
+    filterset_fields = (
+        "recipient",
+        "announcement",
+        "is_read",
+        "delivery_status",
+    )
     permission_classes = [NotificationPermission]
 
     def get_queryset(self):
@@ -95,9 +111,12 @@ class NotificationViewSet(viewsets.ModelViewSet):
             status=status.HTTP_202_ACCEPTED,
         )
 
-
-class AnnouncementViewSet(viewsets.ModelViewSet):
-    serializer_class = AnnouncementSerializer
+class AnnouncementViewSet(ReadWriteSerializerMixin, viewsets.ModelViewSet):
+    serializer_class = AnnouncementWriteSerializer
+    read_serializer_class = AnnouncementReadSerializer
+    write_serializer_class = AnnouncementWriteSerializer
+    read_actions = {"publish"}
+    filterset_fields = ("created_by", "is_published")
     permission_classes = [AnnouncementPermission]
 
     def get_queryset(self):

@@ -3,12 +3,13 @@ import uuid
 
 from django.core.cache import cache
 from django.utils.translation import get_language
+from rest_framework.request import Request
 
 
 VERSION_KEY = "courses:cache_version"
 
 
-def get_cache_version():
+def get_cache_version() -> str:
     version = cache.get(VERSION_KEY)
 
     if version is None:
@@ -23,7 +24,7 @@ def get_cache_version():
     return version
 
 
-def invalidate_courses_cache():
+def invalidate_courses_cache() -> None:
     cache.set(
         VERSION_KEY,
         uuid.uuid4().hex,
@@ -31,7 +32,7 @@ def invalidate_courses_cache():
     )
 
 
-def get_list_cache_key(request, prefix):
+def get_list_cache_key(request: Request, prefix: str) -> str:
     user = request.user
     language = get_language() or "en"
 
