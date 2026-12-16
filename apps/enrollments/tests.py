@@ -1,4 +1,4 @@
-﻿from datetime import time
+from datetime import time
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
@@ -84,7 +84,9 @@ class EnrollmentsModuleTests(APITestCase):
 
         list_res = self.client.get(list_url)
         self.assertEqual(list_res.status_code, status.HTTP_200_OK)
-        self.assertTrue(any(item["id"] == group_id for item in list_res.data))
+        self.assertTrue(
+            any(item["id"] == group_id for item in list_res.data["results"])
+        )
 
         detail_url = reverse("group-detail", args=[group_id])
         patch_res = self.client.patch(
@@ -266,7 +268,7 @@ class EnrollmentsModuleTests(APITestCase):
         self.client.force_authenticate(user=self.student)
         list_res = self.client.get(reverse("enrollment-list"))
         self.assertEqual(list_res.status_code, status.HTTP_200_OK)
-        returned_ids = [row["id"] for row in list_res.data]
+        returned_ids = [row["id"] for row in list_res.data["results"]]
         self.assertIn(self.enrollment.id, returned_ids)
         self.assertNotIn(other_enrollment.id, returned_ids)
 

@@ -52,7 +52,10 @@ class NotificationAPITests(TestCase):
         response = self.client.get(reverse("notifications:notification-list"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual([item["id"] for item in response.data], [own_notification.pk])
+        self.assertEqual(
+            [item["id"] for item in response.data["results"]],
+            [own_notification.pk],
+        )
         self.assertEqual(
             self.client.get(
                 reverse(

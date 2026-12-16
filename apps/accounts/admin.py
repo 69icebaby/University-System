@@ -150,3 +150,4 @@ class TeacherProfileAdmin(admin.ModelAdmin):
         "department",
         "position",
     )
+    list_select_related = ("user",)

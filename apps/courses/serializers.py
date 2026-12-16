@@ -4,6 +4,8 @@ from django.utils.translation import gettext_lazy as _
 from typing import Any
 from django.utils import timezone
 
+from apps.accounts.models import User
+
 from .models import CourseCategory, Course, CourseMaterial
 
 
@@ -36,7 +38,7 @@ class TranslationMixin:
         return data
 
 
-class CourseCategorySerializer(
+class CourseCategoryWriteSerializer(
     TranslationMixin,
     serializers.ModelSerializer,
 ):
@@ -48,7 +50,27 @@ class CourseCategorySerializer(
         fields = "__all__"
 
 
-class CourseSerializer(
+class CourseCategoryReadSerializer(CourseCategoryWriteSerializer):
+    pass
+
+
+class CourseCategorySerializer(CourseCategoryWriteSerializer):
+    pass
+
+
+class UserSummarySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ("id", "username", "first_name", "last_name")
+
+
+class CourseCategorySummarySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CourseCategory
+        fields = ("id", "name")
+
+
+class CourseWriteSerializer(
     TranslationMixin,
     serializers.ModelSerializer,
 ):
@@ -100,7 +122,42 @@ class CourseSerializer(
         return attrs
 
 
-class CourseMaterialSerializer(
+class CourseReadSerializer(CourseWriteSerializer):
+    status_display = serializers.CharField(
+        source="get_status_display", read_only=True
+    )
+    teacher = UserSummarySerializer(read_only=True)
+    category = CourseCategorySummarySerializer(read_only=True)
+
+
+class CourseSerializer(CourseWriteSerializer):
+    def validate(
+        self, attrs: dict[str, Any]
+    ) -> dict[str, Any]:
+        status = attrs.get(
+            "status",
+            getattr(self.instance, "status", Course.Status.ACTIVE),
+        )
+
+        end_date = attrs.get(
+            "end_date",
+            getattr(self.instance, "end_date", None),
+        )
+
+        if (
+            status == Course.Status.ACTIVE
+            and end_date
+            and end_date < timezone.localdate()
+        ):
+            raise serializers.ValidationError({
+                "end_date": _("Course has already ended."),
+            })
+
+        return attrs
+
+
+
+class CourseMaterialWriteSerializer(
     TranslationMixin,
     serializers.ModelSerializer,
 ):
@@ -125,3 +182,13 @@ class CourseMaterialSerializer(
             )
 
         return course
+
+
+class CourseMaterialReadSerializer(CourseMaterialWriteSerializer):
+    course = CourseReadSerializer(read_only=True)
+
+
+class CourseMaterialSerializer(CourseMaterialWriteSerializer):
+    pass
+
+

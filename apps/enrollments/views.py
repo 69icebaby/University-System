@@ -2,21 +2,36 @@ from django.db import transaction
 from rest_framework import viewsets
 from rest_framework.permissions import IsAuthenticated
 
+from settings.api import ReadWriteSerializerMixin
+
 from .models import Enrollment, Group, Schedule
 from .permissions import CanCreateOrModifyEnrollment, IsStaffOrReadOnly
-from .serializers import EnrollmentSerializer, GroupSerializer, ScheduleSerializer
+from .serializers import (
+    EnrollmentReadSerializer,
+    EnrollmentWriteSerializer,
+    GroupReadSerializer,
+    GroupWriteSerializer,
+    ScheduleReadSerializer,
+    ScheduleWriteSerializer,
+)
 from .tasks import process_enrollment_status_change, recalculate_course_enrollment_stats
 
 
-class GroupViewSet(viewsets.ModelViewSet):
-    queryset = Group.objects.all()
-    serializer_class = GroupSerializer
+class GroupViewSet(ReadWriteSerializerMixin, viewsets.ModelViewSet):
+    queryset = Group.objects.order_by("id")
+    serializer_class = GroupWriteSerializer
+    read_serializer_class = GroupReadSerializer
+    write_serializer_class = GroupWriteSerializer
+    filterset_fields = ("name", "specialty")
     permission_classes = [IsStaffOrReadOnly]
 
 
-class ScheduleViewSet(viewsets.ModelViewSet):
-    queryset = Schedule.objects.select_related("course").all()
-    serializer_class = ScheduleSerializer
+class ScheduleViewSet(ReadWriteSerializerMixin, viewsets.ModelViewSet):
+    queryset = Schedule.objects.select_related("course").order_by("id")
+    serializer_class = ScheduleWriteSerializer
+    read_serializer_class = ScheduleReadSerializer
+    write_serializer_class = ScheduleWriteSerializer
+    filterset_fields = ("course", "day_of_week", "classroom")
     permission_classes = [IsStaffOrReadOnly]
 
     def _refresh_stats(self, course_id: int) -> None:
@@ -41,14 +56,19 @@ class ScheduleViewSet(viewsets.ModelViewSet):
         self._refresh_stats(course_id)
 
 
-class EnrollmentViewSet(viewsets.ModelViewSet):
-    queryset = Enrollment.objects.all()
-    serializer_class = EnrollmentSerializer
+class EnrollmentViewSet(ReadWriteSerializerMixin, viewsets.ModelViewSet):
+    serializer_class = EnrollmentWriteSerializer
+    read_serializer_class = EnrollmentReadSerializer
+    write_serializer_class = EnrollmentWriteSerializer
+    filterset_fields = ("student", "course", "status")
     permission_classes = [IsAuthenticated, CanCreateOrModifyEnrollment]
 
     def get_queryset(self):
         user = self.request.user
-        qs = Enrollment.objects.select_related("student", "course")
+        qs = Enrollment.objects.select_related(
+            "student",
+            "course",
+        ).order_by("id")
         if user.is_staff or user.is_superuser:
             return qs
         return qs.filter(student=user)

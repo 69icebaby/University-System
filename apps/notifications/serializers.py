@@ -1,6 +1,8 @@
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
+from apps.accounts.models import User
+
 from .models import Announcement, Notification
 
 TEXT_ERROR_MESSAGES = {
@@ -11,7 +13,7 @@ TEXT_ERROR_MESSAGES = {
 }
 
 
-class NotificationSerializer(serializers.ModelSerializer):
+class NotificationWriteSerializer(serializers.ModelSerializer):
     title = serializers.CharField(max_length=200, error_messages=TEXT_ERROR_MESSAGES)
     message = serializers.CharField(error_messages=TEXT_ERROR_MESSAGES)
 
@@ -42,7 +44,13 @@ class NotificationSerializer(serializers.ModelSerializer):
         )
 
 
-class AnnouncementSerializer(serializers.ModelSerializer):
+class UserSummarySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ("id", "username", "first_name", "last_name")
+
+
+class AnnouncementWriteSerializer(serializers.ModelSerializer):
     title = serializers.CharField(max_length=200, error_messages=TEXT_ERROR_MESSAGES)
     body = serializers.CharField(error_messages=TEXT_ERROR_MESSAGES)
 
@@ -63,3 +71,26 @@ class AnnouncementSerializer(serializers.ModelSerializer):
             "distribution_completed_at",
             "created_at",
         )
+
+
+class AnnouncementSummarySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Announcement
+        fields = ("id", "title", "is_published")
+
+
+class AnnouncementReadSerializer(AnnouncementWriteSerializer):
+    created_by = UserSummarySerializer(read_only=True)
+
+
+class AnnouncementSerializer(AnnouncementWriteSerializer):
+    pass
+
+
+class NotificationReadSerializer(NotificationWriteSerializer):
+    recipient = UserSummarySerializer(read_only=True)
+    announcement = AnnouncementSummarySerializer(read_only=True)
+
+
+class NotificationSerializer(NotificationWriteSerializer):
+    pass

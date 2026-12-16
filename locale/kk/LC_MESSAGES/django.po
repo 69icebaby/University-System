@@ -1,4 +1,3 @@
-
 # Kazakh translations for University-System.
 msgid ""
 msgstr ""
