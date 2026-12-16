@@ -49,14 +49,16 @@ class CourseCategoryWriteSerializer(
         model = CourseCategory
         fields = "__all__"
 
+class CourseCategoryReadSerializer(
+    TranslationMixin,
+    serializers.ModelSerializer,
+):
+    translation_fields = ("name", "description")
 
-class CourseCategoryReadSerializer(CourseCategoryWriteSerializer):
-    pass
-
-
-class CourseCategorySerializer(CourseCategoryWriteSerializer):
-    pass
-
+    class Meta:
+        model = CourseCategory
+        fields = "__all__"
+        read_only_fields = ("id",)
 
 class UserSummarySerializer(serializers.ModelSerializer):
     class Meta:
@@ -122,40 +124,23 @@ class CourseWriteSerializer(
         return attrs
 
 
-class CourseReadSerializer(CourseWriteSerializer):
+class CourseReadSerializer(
+    TranslationMixin,
+    serializers.ModelSerializer,
+):
+    translation_fields = ("title", "description")
+
+    teacher = UserSummarySerializer(read_only=True)
+    category = CourseCategorySummarySerializer(read_only=True)
     status_display = serializers.CharField(
         source="get_status_display", read_only=True
     )
-    teacher = UserSummarySerializer(read_only=True)
-    category = CourseCategorySummarySerializer(read_only=True)
+    students_count = serializers.IntegerField(read_only=True)
+    materials_count = serializers.IntegerField(read_only=True)
 
-
-class CourseSerializer(CourseWriteSerializer):
-    def validate(
-        self, attrs: dict[str, Any]
-    ) -> dict[str, Any]:
-        status = attrs.get(
-            "status",
-            getattr(self.instance, "status", Course.Status.ACTIVE),
-        )
-
-        end_date = attrs.get(
-            "end_date",
-            getattr(self.instance, "end_date", None),
-        )
-
-        if (
-            status == Course.Status.ACTIVE
-            and end_date
-            and end_date < timezone.localdate()
-        ):
-            raise serializers.ValidationError({
-                "end_date": _("Course has already ended."),
-            })
-
-        return attrs
-
-
+    class Meta:
+        model = Course
+        fields = "__all__"
 
 class CourseMaterialWriteSerializer(
     TranslationMixin,
@@ -184,11 +169,13 @@ class CourseMaterialWriteSerializer(
         return course
 
 
-class CourseMaterialReadSerializer(CourseMaterialWriteSerializer):
+class CourseMaterialReadSerializer(
+    TranslationMixin,
+    serializers.ModelSerializer,
+):
+    translation_fields = ("title", "description")
     course = CourseReadSerializer(read_only=True)
 
-
-class CourseMaterialSerializer(CourseMaterialWriteSerializer):
-    pass
-
-
+    class Meta:
+        model = CourseMaterial
+        fields = "__all__"

@@ -11,6 +11,45 @@ from apps.assignments.models import (
     Grade,
 )
 
+class CourseSummarySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Course
+        fields = ("id", "code", "title")
+
+class UserSummarySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ("id", "username", "first_name", "last_name")
+
+class StudentProfileSummarySerializer(serializers.ModelSerializer):
+    user = UserSummarySerializer(read_only=True)
+
+    class Meta:
+        model = StudentProfile
+        fields = ("id", "student_id", "user")
+
+class AssignmentSummarySerializer(serializers.ModelSerializer):
+    course = CourseSummarySerializer(read_only=True)
+
+    class Meta:
+        model = Assignment
+        fields = ("id", "title", "course", "due_date", "max_score")
+
+class TeacherProfileSummarySerializer(serializers.ModelSerializer):
+    user = UserSummarySerializer(read_only=True)
+
+    class Meta:
+        model = TeacherProfile
+        fields = ("id", "user", "department", "position")
+
+class SubmissionSummarySerializer(serializers.ModelSerializer):
+    assignment = AssignmentSummarySerializer(read_only=True)
+    student = StudentProfileSummarySerializer(read_only=True)
+
+    class Meta:
+        model = Submission
+        fields = ("id", "assignment", "student", "status", "submitted_at")
+
 
 class AssignmentWriteSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
@@ -29,21 +68,6 @@ class AssignmentWriteSerializer(serializers.ModelSerializer):
         model = Assignment
         fields = "__all__"
         read_only_fields = ["id", "created_at", "updated_at"]
-
-
-class CourseSummarySerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Course
-        fields = ("id", "code", "title")
-
-
-class AssignmentReadSerializer(AssignmentWriteSerializer):
-    course = CourseSummarySerializer(read_only=True)
-
-
-class AssignmentSerializer(AssignmentWriteSerializer):
-    pass
-
 
 class SubmissionWriteSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
@@ -68,38 +92,6 @@ class SubmissionWriteSerializer(serializers.ModelSerializer):
             "status",
         ]
 
-
-class UserSummarySerializer(serializers.ModelSerializer):
-    class Meta:
-        model = User
-        fields = ("id", "username", "first_name", "last_name")
-
-
-class StudentProfileSummarySerializer(serializers.ModelSerializer):
-    user = UserSummarySerializer(read_only=True)
-
-    class Meta:
-        model = StudentProfile
-        fields = ("id", "student_id", "user")
-
-
-class AssignmentSummarySerializer(serializers.ModelSerializer):
-    course = CourseSummarySerializer(read_only=True)
-
-    class Meta:
-        model = Assignment
-        fields = ("id", "title", "course", "due_date", "max_score")
-
-
-class SubmissionReadSerializer(SubmissionWriteSerializer):
-    assignment = AssignmentSummarySerializer(read_only=True)
-    student = StudentProfileSummarySerializer(read_only=True)
-
-
-class SubmissionSerializer(SubmissionWriteSerializer):
-    pass
-
-
 class SubmissionFileWriteSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         if (
@@ -117,24 +109,6 @@ class SubmissionFileWriteSerializer(serializers.ModelSerializer):
         model = SubmissionFile
         fields = "__all__"
         read_only_fields = ["id", "uploaded_at"]
-
-
-class SubmissionSummarySerializer(serializers.ModelSerializer):
-    assignment = AssignmentSummarySerializer(read_only=True)
-    student = StudentProfileSummarySerializer(read_only=True)
-
-    class Meta:
-        model = Submission
-        fields = ("id", "assignment", "student", "status", "submitted_at")
-
-
-class SubmissionFileReadSerializer(SubmissionFileWriteSerializer):
-    submission = SubmissionSummarySerializer(read_only=True)
-
-
-class SubmissionFileSerializer(SubmissionFileWriteSerializer):
-    pass
-
 
 class GradeWriteSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
@@ -170,18 +144,32 @@ class GradeWriteSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "graded_by", "graded_at"]
 
 
-class TeacherProfileSummarySerializer(serializers.ModelSerializer):
-    user = UserSummarySerializer(read_only=True)
+class AssignmentReadSerializer(serializers.ModelSerializer):
+    course = CourseSummarySerializer(read_only=True)
 
     class Meta:
-        model = TeacherProfile
-        fields = ("id", "user", "department", "position")
+        model = Assignment
+        fields = "__all__"
 
+class SubmissionReadSerializer(serializers.ModelSerializer):
+    assignment = AssignmentSummarySerializer(read_only=True)
+    student = StudentProfileSummarySerializer(read_only=True)
 
-class GradeReadSerializer(GradeWriteSerializer):
+    class Meta:
+        model = Submission
+        fields = "__all__"
+
+class SubmissionFileReadSerializer(serializers.ModelSerializer):
+    submission = SubmissionSummarySerializer(read_only=True)
+
+    class Meta:
+        model = SubmissionFile
+        fields = "__all__"
+
+class GradeReadSerializer(serializers.ModelSerializer):
     submission = SubmissionSummarySerializer(read_only=True)
     graded_by = TeacherProfileSummarySerializer(read_only=True)
 
-
-class GradeSerializer(GradeWriteSerializer):
-    pass
+    class Meta:
+        model = Grade
+        fields = "__all__"

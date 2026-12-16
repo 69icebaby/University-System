@@ -13,7 +13,7 @@ from apps.enrollments.models import Enrollment
 from apps.notifications.models import Notification
 
 from .models import Course, CourseCategory, CourseMaterial
-from .serializers import CourseSerializer
+from .serializers import CourseReadSerializer
 from .tasks import (
     notify_teacher_course_created,
     notify_students_new_material,
@@ -370,7 +370,7 @@ class CoursesAPITest(TestCase):
         for language, expected_title in translations.items():
             with self.subTest(language=language):
                 with override(language):
-                    data = CourseSerializer(self.course).data
+                    data = CourseReadSerializer(self.course).data
 
                     self.assertEqual(
                         data["title"],
@@ -994,7 +994,7 @@ class CoursesAPITest(TestCase):
         for language, expected_title in translations.items():
             with self.subTest(language=language):
                 with override(language):
-                    data = CourseSerializer(self.course).data
+                    data = CourseReadSerializer(self.course).data
 
                     self.assertEqual(
                         data["title"],
