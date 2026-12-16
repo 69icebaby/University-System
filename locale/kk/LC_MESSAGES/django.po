@@ -241,3 +241,39 @@ msgstr "Жіберілді"
 
 msgid "Failed"
 msgstr "Жіберілмеді"
+
+msgid "Approved"
+msgstr "Мақұлданды"
+
+msgid "Rejected"
+msgstr "Қабылданбады"
+
+msgid "Cancelled"
+msgstr "Бас тартылды"
+
+msgid "Monday"
+msgstr "Дүйсенбі"
+
+msgid "Tuesday"
+msgstr "Сейсенбі"
+
+msgid "Wednesday"
+msgstr "Сәрсенбі"
+
+msgid "Thursday"
+msgstr "Бейсенбі"
+
+msgid "Friday"
+msgstr "Жұма"
+
+msgid "Saturday"
+msgstr "Сенбі"
+
+msgid "End time must be later than start time."
+msgstr "Аяқталу уақыты басталу уақытынан кейін болуы керек."
+
+msgid "Only staff can change enrollment status."
+msgstr "Өтінім мәртебесін тек қызметкерлер өзгерте алады."
+
+msgid "Enrollment for this course already exists."
+msgstr "Бұл курсқа өтінім қазірдін өзінде бар."
