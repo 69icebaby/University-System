@@ -9,6 +9,7 @@ UNFOLD = {
     "SITE_SYMBOL": "school",
     "SHOW_HISTORY": True,
     "SHOW_VIEW_ON_SITE": False,
+    "DASHBOARD_CALLBACK": "apps.dashboard.dashboard_callback",
     "COLORS": {
         "primary": {
             "50": "239 246 255",
