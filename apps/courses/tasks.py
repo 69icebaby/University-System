@@ -7,11 +7,11 @@ from django.utils.translation import override
 
 from apps.notifications.models import Notification
 from apps.enrollments.models import Enrollment
-
+from apps.accounts.models import User
 from .models import Course, CourseMaterial
 
 
-def get_user_language(user):
+def get_user_language(user: User) -> str:
     language = getattr(user, "preferred_language", "en")
     language = (language or "en").lower()
 
@@ -21,12 +21,12 @@ def get_user_language(user):
     return language if language in ("en", "ru", "kk") else "en"
 
 
-def get_translated_title(obj, language):
+def get_translated_title(obj: Course | CourseMaterial, language: str) -> str:
     return getattr(obj, f"title_{language}", "") or obj.title
 
 
 @shared_task
-def notify_teacher_course_created(course_id):
+def notify_teacher_course_created(course_id: int) -> int:
 
     course = Course.objects.filter(
         id=course_id
@@ -53,7 +53,7 @@ def notify_teacher_course_created(course_id):
 
 
 @shared_task
-def notify_students_new_material(material_id):
+def notify_students_new_material(material_id: int) -> int:
 
     material = CourseMaterial.objects.filter(
         id=material_id
@@ -76,7 +76,7 @@ def notify_students_new_material(material_id):
 
         with override(language):
 
-            notification , created = Notification.objects.get_or_create(
+            notification, created = Notification.objects.get_or_create(
                 recipient=student,
                 title=_("New material #{id}").format(
                     id=material.id
@@ -95,7 +95,7 @@ def notify_students_new_material(material_id):
 
 
 @shared_task
-def deactivate_expired_courses():
+def deactivate_expired_courses() -> int:
 
     today = timezone.localdate()
 

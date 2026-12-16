@@ -111,7 +111,6 @@ class NotificationViewSet(ReadWriteSerializerMixin, viewsets.ModelViewSet):
             status=status.HTTP_202_ACCEPTED,
         )
 
-
 class AnnouncementViewSet(ReadWriteSerializerMixin, viewsets.ModelViewSet):
     serializer_class = AnnouncementWriteSerializer
     read_serializer_class = AnnouncementReadSerializer

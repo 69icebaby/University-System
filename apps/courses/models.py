@@ -16,7 +16,7 @@ class CourseCategory(models.Model):
         db_table = "courses_coursecategory"
         ordering = ["name"]
 
-    def __str__(self):
+    def __str__(self) -> str:
         return self.name
 
 
@@ -69,7 +69,7 @@ class Course(models.Model):
         db_table = "courses_course"
         ordering = ["code"]
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.code} - {self.title}"
 
 
@@ -88,7 +88,7 @@ class CourseMaterial(models.Model):
     description = models.TextField(blank=True)
     description_ru = models.TextField(blank=True)
     description_kk = models.TextField(blank=True)
-    
+
     file = models.CharField(max_length=500, blank=True)
     material_type = models.CharField(max_length=50, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -97,5 +97,5 @@ class CourseMaterial(models.Model):
         db_table = "courses_coursematerial"
         ordering = ["-created_at"]
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.course.code} - {self.title}"

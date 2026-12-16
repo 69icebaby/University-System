@@ -12,7 +12,7 @@ from apps.assignments.models import (
     SubmissionFile,
     Grade,
 )
-from apps.assignments.api.pagination import AssignmentPagination
+from settings.pagination import StandardPagination
 from apps.assignments.api.serializers import (
     AssignmentReadSerializer,
     AssignmentWriteSerializer,
@@ -39,7 +39,7 @@ class AssignmentViewSet(ReadWriteSerializerMixin, viewsets.ModelViewSet):
     read_serializer_class = AssignmentReadSerializer
     write_serializer_class = AssignmentWriteSerializer
     filterset_fields = ("course", "due_date", "max_score")
-    pagination_class = AssignmentPagination
+    pagination_class = StandardPagination
     permission_classes = [IsAuthenticated, AssignmentPermission]
 
     def perform_create(self, serializer):
@@ -77,7 +77,7 @@ class SubmissionViewSet(ReadWriteSerializerMixin, viewsets.ModelViewSet):
     read_serializer_class = SubmissionReadSerializer
     write_serializer_class = SubmissionWriteSerializer
     filterset_fields = ("assignment", "student", "status")
-    pagination_class = AssignmentPagination
+    pagination_class = StandardPagination
     permission_classes = [IsAuthenticated, IsSubmissionOwnerOrTeacher]
 
     def perform_create(self, serializer):
@@ -120,7 +120,7 @@ class SubmissionFileViewSet(ReadWriteSerializerMixin, viewsets.ModelViewSet):
     read_serializer_class = SubmissionFileReadSerializer
     write_serializer_class = SubmissionFileWriteSerializer
     filterset_fields = ("submission", "filename")
-    pagination_class = AssignmentPagination
+    pagination_class = StandardPagination
     permission_classes = [IsAuthenticated, IsSubmissionOwnerOrTeacher]
 
     def perform_create(self, serializer):
@@ -159,7 +159,7 @@ class GradeViewSet(ReadWriteSerializerMixin, viewsets.ModelViewSet):
     read_serializer_class = GradeReadSerializer
     write_serializer_class = GradeWriteSerializer
     filterset_fields = ("submission", "graded_by", "score")
-    pagination_class = AssignmentPagination
+    pagination_class = StandardPagination
     permission_classes = [IsAuthenticated, GradePermission]
 
     def perform_create(self, serializer):

@@ -11,10 +11,32 @@ class GroupAdmin(admin.ModelAdmin):
 @admin.register(Enrollment)
 class EnrollmentAdmin(admin.ModelAdmin):
     list_display = ('id', 'student', 'course', 'status', 'enrolled_at')
-    list_filter = ('status', 'enrolled_at')
-    search_fields = ('student__username', 'course__title')
     list_editable = ('status',)
+    list_filter = ('status', 'course', 'enrolled_at')
     list_select_related = ('student', 'course')
+    search_fields = (
+        'student__username',
+        'student__first_name',
+        'student__last_name',
+        'student__email',
+        'course__title',
+    )
+    readonly_fields = ('enrolled_at',)
+    ordering = ('-enrolled_at', '-id')
+    fieldsets = (
+        (
+            '???????? ? ????',
+            {
+                'fields': ('student', 'course'),
+            },
+        ),
+        (
+            '?????? ? ????',
+            {
+                'fields': ('status', 'enrolled_at'),
+            },
+        ),
+    )
 
 
 @admin.register(Schedule)
