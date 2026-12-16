@@ -21,7 +21,7 @@ class CourseCategoryAdmin(ModelAdmin):
             "fields": ("name", "description"),
         }),
         (_("Russian translation"), {
-            "fields":("name_ru", "description_ru"),
+            "fields": ("name_ru", "description_ru"),
         }),
         (_("Kazakh translation"), {
             "fields": ("name_kk", "description_kk"),
@@ -46,23 +46,23 @@ class CourseAdmin(ModelAdmin):
 
     list_display_links = ("code", "title")
     list_filter = (
-        "status", 
-        "category", 
+        "status",
+        "category",
         "semester",
         "teacher",
         "created_at",
-        "end_date",      
+        "end_date",
     )
     search_fields = (
-        "code", 
-        "title", 
+        "code",
+        "title",
         "title_ru",
         "title_kk",
         "teacher__username",
         "teacher__first_name",
         "teacher__last_name",
         "category__name",
-        
+
     )
 
     ordering = ("code",)
@@ -74,11 +74,11 @@ class CourseAdmin(ModelAdmin):
     actions = ("export_courses_csv",)
 
     fieldsets = (
-        (_("General information"),{
+        (_("General information"), {
             "fields": ("code", "title", "description"),
         }),
-        (_("Course details"),{
-            "fields":(
+        (_("Course details"), {
+            "fields": (
                 "teacher",
                 "category",
                 "credits",
@@ -87,15 +87,16 @@ class CourseAdmin(ModelAdmin):
             ),
         }),
         (_("Russian translation"), {
-            "fields":("title_ru", "description_ru"),
+            "fields": ("title_ru", "description_ru"),
         }),
         (_("Kazakh translation"), {
             "fields": ("title_kk", "description_kk"),
         }),
-        (_("Dates"),{
-            "fields":("end_date","created_at"),
+        (_("Dates"), {
+            "fields": ("end_date", "created_at"),
         }),
     )
+
     @admin.action(
         description=("Export selected courses to CSV"),
         permissions=["view"],
@@ -164,7 +165,8 @@ class CourseMaterialAdmin(ModelAdmin):
         "course",
         "created_at",
     )
-    search_fields = ("title","title_ru","title_kk" ,"course__code", "course__title")
+    search_fields = ("title", "title_ru", "title_kk",
+                     "course__code", "course__title")
     list_select_related = ("course",)
     ordering = ("-created_at",)
     readonly_fields = ("created_at",)
@@ -173,7 +175,7 @@ class CourseMaterialAdmin(ModelAdmin):
     date_hierarchy = "created_at"
 
     fieldsets = (
-        (_("General information"),{
+        (_("General information"), {
             "fields": (
                 "course",
                 "title",
@@ -183,12 +185,12 @@ class CourseMaterialAdmin(ModelAdmin):
             ),
         }),
         (_("Russian translation"), {
-            "fields":("title_ru", "description_ru"),
+            "fields": ("title_ru", "description_ru"),
         }),
         (_("Kazakh translation"), {
             "fields": ("title_kk", "description_kk"),
         }),
-        (_("Dates"),{
-            "fields":("created_at",),
+        (_("Dates"), {
+            "fields": ("created_at",),
         }),
     )

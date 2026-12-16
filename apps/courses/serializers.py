@@ -1,6 +1,8 @@
 from rest_framework import serializers
 from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
+from typing import Any
+from django.utils import timezone
 
 from .models import CourseCategory, Course, CourseMaterial
 
@@ -9,7 +11,10 @@ class TranslationMixin:
 
     translation_fields = ()
 
-    def to_representation(self, instance):
+    def to_representation(
+        self,
+        instance: Course | CourseCategory | CourseMaterial,
+    ) -> dict[str, Any]:
         data = super().to_representation(instance)
 
         language = (get_language() or "en").split("-")[0]
@@ -54,18 +59,45 @@ class CourseSerializer(
         source="get_status_display", read_only=True
     )
 
+    students_count = serializers.IntegerField(read_only=True)
+    materials_count = serializers.IntegerField(read_only=True)
+
     class Meta:
         model = Course
         fields = "__all__"
         read_only_fields = ("teacher", "created_at")
 
-    def validate_credits(self, value):
+    def validate_credits(self, value: int) -> int:
         if value < 1:
             raise serializers.ValidationError(
                 _("Credits must be greater than zero.")
             )
 
         return value
+
+    def validate(
+        self, attrs: dict[str, Any]
+    ) -> dict[str, Any]:
+        status = attrs.get(
+            "status",
+            getattr(self.instance, "status", Course.Status.ACTIVE),
+        )
+
+        end_date = attrs.get(
+            "end_date",
+            getattr(self.instance, "end_date", None),
+        )
+
+        if (
+            status == Course.Status.ACTIVE
+            and end_date
+            and end_date < timezone.localdate()
+        ):
+            raise serializers.ValidationError({
+                "end_date": _("Course has already ended."),
+            })
+
+        return attrs
 
 
 class CourseMaterialSerializer(
@@ -80,7 +112,7 @@ class CourseMaterialSerializer(
         fields = "__all__"
         read_only_fields = ("created_at",)
 
-    def validate_course(self, course):
+    def validate_course(self, course: Course) -> Course:
         user = self.context["request"].user
 
         if (
